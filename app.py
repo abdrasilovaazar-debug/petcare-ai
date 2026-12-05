@@ -13,10 +13,22 @@ st.set_page_config(
     page_title="Эмпатика — Платформа заботы о питомцах",
     page_icon="🐾",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded"
 )
 
-# Инициализация состояния сессии (история + мини-игра)
+# Список страниц для левого меню
+PAGES = [
+    "🏠 Главная страница",
+    "🩺 Анализ симптомов по фото",
+    "📱 Посты для пристройства",
+    "🥣 ML-подбор рациона",
+    "🎮 Голос хвостатого (Детям)",
+    "🕒 История обращений"
+]
+
+# Инициализация состояния сессии
+if "active_page" not in st.session_state:
+    st.session_state.active_page = PAGES[0]
 if "history" not in st.session_state:
     st.session_state.history = []
 if "game_pet" not in st.session_state:
@@ -32,6 +44,10 @@ if "game_last_delta" not in st.session_state:
 if "game_celebrated" not in st.session_state:
     st.session_state.game_celebrated = False
 
+def go_to(page_name):
+    st.session_state.active_page = page_name
+    st.rerun()
+
 def add_to_history(module_name, query_summary, result_text):
     kz_time = datetime.now(timezone(timedelta(hours=5))).strftime("%H:%M")
     st.session_state.history.append({
@@ -41,65 +57,189 @@ def add_to_history(module_name, query_summary, result_text):
         "result": result_text
     })
 
+# --- СТИЛИ И ОФОРМЛЕНИЕ ---
 st.markdown("""
 <style>
-    [data-testid="stToolbar"] {visibility: hidden !important;}
+    /* Скрываем только футер и кнопку деплоя, оставляя кнопку открытия левого меню */
     footer {visibility: hidden !important;}
+    [data-testid="stDeployButton"] {display: none !important;}
+
+    .stApp {
+        background-color: #F6FAF9;
+    }
     .block-container {
-        padding-top: 5rem !important;
-        padding-bottom: 3rem !important;
-        max-width: 1150px;
+        padding-top: 2.5rem !important;
+        padding-bottom: 3.5rem !important;
+        max-width: 1180px;
     }
-    .hero-card {
-        background: linear-gradient(135deg, #2A7B6F 0%, #1B4D46 100%);
-        padding: 2rem 2.2rem;
-        border-radius: 18px;
+
+    /* Оформление левой выдвижной панели */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #FFFFFF 0%, #EDF7F5 100%);
+        border-right: 1px solid #D5EAE6;
+    }
+    .sidebar-brand {
+        background: linear-gradient(135deg, #0D9488 0%, #EA580C 100%);
+        padding: 1.1rem 1.2rem;
+        border-radius: 14px;
         color: white;
-        margin-top: 1rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 10px 25px rgba(42, 123, 111, 0.15);
+        margin-bottom: 1rem;
+        box-shadow: 0 6px 16px rgba(13, 148, 136, 0.2);
     }
-    .hero-badge {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.18);
-        padding: 4px 12px;
-        border-radius: 20px;
+    .sidebar-brand h3 {
+        color: white !important;
+        margin: 0;
+        font-size: 1.35rem;
+    }
+    .sidebar-brand p {
+        color: rgba(255,255,255,0.9);
+        margin: 4px 0 0 0;
         font-size: 0.82rem;
+    }
+
+    /* Сочный Hero-баннер с фоновой картинкой кошек и собак */
+    .hero-banner {
+        position: relative;
+        background-image:
+            linear-gradient(115deg, rgba(13, 110, 99, 0.88) 0%, rgba(17, 94, 89, 0.78) 52%, rgba(234, 88, 12, 0.80) 100%),
+            url("https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1400&q=85");
+        background-size: cover;
+        background-position: center 38%;
+        padding: 3.4rem 2.8rem;
+        border-radius: 24px;
+        color: #FFFFFF;
+        margin-bottom: 1.6rem;
+        box-shadow: 0 18px 38px rgba(13, 110, 99, 0.22);
+        overflow: hidden;
+    }
+    .hero-pill {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        margin-bottom: 1rem;
+    }
+    .hero-banner h1 {
+        color: #FFFFFF !important;
+        font-size: 3.1rem !important;
+        font-weight: 800 !important;
+        margin: 0 0 0.6rem 0 !important;
+        text-shadow: 0 3px 14px rgba(0, 0, 0, 0.28);
+        letter-spacing: -0.5px;
+    }
+    .hero-subtitle {
+        color: rgba(255, 255, 255, 0.96);
+        font-size: 1.18rem;
+        max-width: 720px;
+        line-height: 1.55;
+        margin: 0;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Блок краткого описания под баннером */
+    .about-box {
+        background: #FFFFFF;
+        border-radius: 18px;
+        padding: 1.6rem 2rem;
+        border: 1px solid #E2ECEA;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        margin-bottom: 1.8rem;
+    }
+    .about-box h3 {
+        color: #0F766E;
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        font-size: 1.3rem;
+    }
+    .about-box p {
+        color: #334155;
+        font-size: 1.02rem;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    /* Карточки-таблички с описанием функций */
+    .feature-table-card {
+        background: #FFFFFF;
+        border-radius: 18px;
+        padding: 1.5rem 1.6rem;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        height: 100%;
+        margin-bottom: 0.6rem;
+    }
+    .feature-badge {
+        display: inline-block;
+        padding: 4px 11px;
+        border-radius: 10px;
+        font-size: 0.78rem;
+        font-weight: 700;
         margin-bottom: 0.7rem;
     }
-    .hero-card h1 {
-        color: white !important;
-        margin: 0 0 0.5rem 0;
-        font-size: 2.1rem;
+    .feature-table-card h4 {
+        color: #0F172A;
+        margin: 0 0 0.6rem 0;
+        font-size: 1.18rem;
     }
-    .hero-card p {
-        color: rgba(255, 255, 255, 0.92);
-        margin: 0;
-        font-size: 1rem;
-        line-height: 1.5;
+    .feature-table-card p {
+        color: #475569;
+        font-size: 0.94rem;
+        line-height: 1.55;
+        margin: 0 0 0.8rem 0;
     }
-    .stButton > button[kind="primary"] {
+    .feature-specs {
+        background: #F8FAFC;
         border-radius: 10px;
-        padding: 0.6rem 1.4rem;
+        padding: 0.65rem 0.85rem;
+        font-size: 0.84rem;
+        color: #334155;
+        border: 1px solid #EDF2F7;
+    }
+
+    /* Карточки ветклиник и приютов */
+    .place-card {
+        background: #FFFFFF;
+        border-radius: 16px;
+        padding: 1.3rem 1.5rem;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+        margin-bottom: 1rem;
+    }
+    .place-type-clinic {
+        display: inline-block;
+        background: #E0F2FE;
+        color: #0369A1;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 8px;
+        margin-bottom: 0.45rem;
+    }
+    .place-type-shelter {
+        display: inline-block;
+        background: #FFEDD5;
+        color: #C2410C;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 8px;
+        margin-bottom: 0.45rem;
+    }
+
+    /* Кнопки и внутренние элементы модулей */
+    .stButton > button[kind="primary"] {
+        background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+        color: white;
+        border-radius: 11px;
+        padding: 0.58rem 1.3rem;
         font-weight: 600;
         border: none;
-    }
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #FFFFFF;
-        padding: 8px;
-        border-radius: 14px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-        margin-bottom: 1.2rem;
-    }
-    .stTabs [data-baseweb="tab"] {
-        border-radius: 10px;
-        padding: 10px 14px;
-        font-weight: 600;
-    }
-    .stTabs [aria-selected="true"] {
-        background-color: #EBF5F3 !important;
-        color: #2A7B6F !important;
+        box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
     }
     .empty-state {
         text-align: center;
@@ -113,15 +253,15 @@ st.markdown("""
     .food-card {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-left: 5px solid #2A7B6F;
+        border-left: 5px solid #0D9488;
         border-radius: 12px;
         padding: 1.1rem 1.3rem;
         margin-bottom: 0.9rem;
     }
     .food-tag {
         display: inline-block;
-        background: #EBF5F3;
-        color: #2A7B6F;
+        background: #CCFBF1;
+        color: #0F766E;
         font-size: 0.78rem;
         font-weight: 600;
         padding: 3px 10px;
@@ -130,7 +270,7 @@ st.markdown("""
     }
     .trust-banner {
         background: #F0FDF9;
-        border: 1px solid #CCFBF1;
+        border: 1px solid #99F6E4;
         border-radius: 14px;
         padding: 1rem 1.3rem;
         margin-bottom: 1rem;
@@ -147,7 +287,7 @@ st.markdown("""
     }
     .diploma-card {
         background: linear-gradient(135deg, #FEF3C7 0%, #ECFDF5 100%);
-        border: 2px solid #2A7B6F;
+        border: 2px solid #0D9488;
         border-radius: 16px;
         padding: 1.8rem;
         text-align: center;
@@ -156,6 +296,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# --- ФУНКЦИИ ИИ И ДАННЫХ ---
 def encode_image(uploaded_file):
     img = Image.open(uploaded_file).convert("RGB")
     img.thumbnail((800, 800))
@@ -284,6 +425,70 @@ def load_food_data():
     except Exception:
         pass
     return pd.DataFrame(DEFAULT_FOODS)
+
+# База клиник и приютов Алматы для нижней секции главной страницы
+PLACES_DATA = [
+    {
+        "name": "Центр ветеринарной медицины «ЦВМ»",
+        "category": "Ветеринарная клиника",
+        "address": "г. Алматы, пр. Сейфуллина, 531 (уг. ул. Жамбыла)",
+        "hours": "Круглосуточно (24/7)",
+        "phone": "+7 (727) 313-13-18",
+        "services": "Экстренная помощь, УЗИ, хирургия, стационар и лабораторная диагностика.",
+        "lat": 43.2478,
+        "lon": 76.9332
+    },
+    {
+        "name": "Ветеринарная клиника «Айболит»",
+        "category": "Ветеринарная клиника",
+        "address": "г. Алматы, пр. Абая, 26 (уг. ул. Байтурсынова)",
+        "hours": "Круглосуточно (24/7)",
+        "phone": "+7 (727) 292-40-52",
+        "services": "Терапия, вакцинация, стоматология, рентген и вызов врача на дом.",
+        "lat": 43.2385,
+        "lon": 76.9255
+    },
+    {
+        "name": "Ветеринарная клиника «Мастино»",
+        "category": "Ветеринарная клиника",
+        "address": "г. Алматы, ул. Толе би, 160 (уг. ул. Ауэзова)",
+        "hours": "Ежедневно: 09:00 – 21:00",
+        "phone": "+7 (727) 379-91-44",
+        "services": "Дерматология, офтальмология, чипирование и консультации по питанию.",
+        "lat": 43.2535,
+        "lon": 76.9065
+    },
+    {
+        "name": "Общественный фонд «KARE-Забота»",
+        "category": "Приют и фонд помощи",
+        "address": "г. Алматы, Бостандыкский район (координационный центр)",
+        "hours": "Ежедневно: 10:00 – 19:00",
+        "phone": "+7 (701) 787-80-08",
+        "services": "Спасение бездомных животных, программы стерилизации, поиск дома и волонтёрство.",
+        "lat": 43.2315,
+        "lon": 76.9420
+    },
+    {
+        "name": "Приют для животных «Новый Шанс»",
+        "category": "Приют и фонд помощи",
+        "address": "г. Алматы, Турксибский район",
+        "hours": "Посещение по записи: 11:00 – 17:00",
+        "phone": "+7 (707) 442-19-30",
+        "services": "Содержание кошек и собак, пристройство в добрые руки, приём кормов и лекарств.",
+        "lat": 43.2850,
+        "lon": 76.9120
+    },
+    {
+        "name": "Фонд помощи животным «Добрый город»",
+        "category": "Приют и фонд помощи",
+        "address": "г. Алматы, Медеуский район",
+        "hours": "Ежедневно: 10:00 – 18:00",
+        "phone": "+7 (747) 510-28-90",
+        "services": "Кураторство приютских питомцев, выставки-пристройства и уроки доброты для детей.",
+        "lat": 43.2280,
+        "lon": 76.9560
+    }
+]
 
 # Сценарии для детской игры "Голос хвостатого"
 PET_PROFILES = {
@@ -420,28 +625,178 @@ def generate_pet_reaction(pet_title, situation, action_text, fixed_delta=None, f
             return fixed_delta, fallback_reply
         return 1, "Спасибо, что стараешься понять меня и заботишься обо мне! Когда рядом добрый человек, мне становится намного спокойнее."
 
-st.markdown("""
-<div class="hero-card">
-    <div class="hero-badge">AI-платформа • Компьютерное зрение + Machine Learning</div>
-    <h1>🐾 Эмпатика</h1>
-    <p>Интеллектуальный помощник для волонтёров приютов и владельцев питомцев: первичный осмотр по фото, создание анкет для пристройства, ML-подбор рациона и тренажёр эмпатии для детей.</p>
-</div>
-""", unsafe_allow_html=True)
+# --- ЛЕВОЕ ВЫДВИЖНОЕ ОКНО (БОКОВОЕ МЕНЮ ФУНКЦИЙ) ---
+with st.sidebar:
+    st.markdown("""
+    <div class="sidebar-brand">
+        <h3>🐾 Эмпатика</h3>
+        <p>Инструменты ИИ и заботы</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "🩺 Анализ симптомов",
-    "📱 Посты для пристройства",
-    "🥣 ML-подбор рациона",
-    "🎮 Голос хвостатого (Детям)",
-    f"🕒 История ({len(st.session_state.history)})"
-])
+    st.caption("Выберите раздел или сверните панель стрелкой в углу:")
+    selected_page = st.radio(
+        "Навигация",
+        PAGES,
+        index=PAGES.index(st.session_state.active_page),
+        label_visibility="collapsed"
+    )
+    if selected_page != st.session_state.active_page:
+        st.session_state.active_page = selected_page
+        st.rerun()
 
-# --- МОДУЛЬ 1: АНАЛИЗ СИМПТОМОВ ---
-with tab1:
+    st.divider()
+    st.markdown(f"**Журнал сессии:** {len(st.session_state.history)} зап.")
+    st.caption("Платформа создана для помощи волонтёрам приютов, владельцам питомцев и обучения детей бережному отношению к животным.")
+
+current = st.session_state.active_page
+
+# =====================================================================
+# СТРАНИЦА 0: ГЛАВНАЯ (СОЧНЫЙ БАННЕР + КАРТОЧКИ ФУНКЦИЙ + КЛИНИКИ И ПРИЮТЫ)
+# =====================================================================
+if current == PAGES[0]:
+    # 1. Сочный баннер с кошками и собаками на фоне
+    st.markdown("""
+    <div class="hero-banner">
+        <div class="hero-pill">🐾 AI-платформа заботы о животных • Компьютерное зрение + ML</div>
+        <h1>Эмпатика</h1>
+        <p class="hero-subtitle">Умный цифровой помощник для владельцев питомцев, волонтёров приютов и детей: от первичного осмотра по фото до поиска любящего дома.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # 2. Краткое описание сайта
+    st.markdown("""
+    <div class="about-box">
+        <h3>О платформе «Эмпатика»</h3>
+        <p>
+            Каждый день сотни бездомных кошек и собак ищут дом, а владельцы сталкиваются с вопросами здоровья и правильного питания своих любимцев.
+            <b>«Эмпатика»</b> объединяет мультимодальный искусственный интеллект и алгоритмы машинного обучения в одном удобном сервисе: помогает вовремя заметить тревожные симптомы по фотографии, оформлять тёплые анкеты для пристройства животных из приютов, подбирать сбалансированный корм под бюджет и воспитывать в детях доброту через интерактивный диалог с питомцем.
+            <i>Откройте нужное окно инструментов в меню слева или выберите функцию ниже.</i>
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # 3. Описания функций в табличках (карточках)
+    st.markdown("### ✨ Основные возможности платформы")
+    row1_c1, row1_c2 = st.columns(2, gap="large")
+
+    with row1_c1:
+        st.markdown("""
+        <div class="feature-table-card">
+            <span class="feature-badge" style="background:#CCFBF1; color:#0F766E;">Компьютерное зрение • Gemini AI</span>
+            <h4>🩺 Анализ симптомов по фото</h4>
+            <p>Загрузите снимок проблемной зоны или опишите поведение питомца. Нейросеть оценит визуальные признаки, подскажет уровень срочности визита к ветеринару (🟢 / 🟡 / 🔴) и даст безопасные первичные рекомендации.</p>
+            <div class="feature-specs">
+                <b>Входные данные:</b> фото (JPG/PNG) + описание симптомов<br>
+                <b>Результат:</b> структурированный разбор и индикатор срочности
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("Открыть анализ симптомов →", key="btn_f1", use_container_width=True):
+            go_to(PAGES[1])
+
+    with row1_c2:
+        st.markdown("""
+        <div class="feature-table-card">
+            <span class="feature-badge" style="background:#FFEDD5; color:#C2410C;">Генеративный ИИ • Помощь приютам</span>
+            <h4>📱 Генератор постов для пристройства</h4>
+            <p>Помогает волонтёрам быстро создавать трогательные анкеты для Instagram и соцсетей. ИИ сам подмечает милые детали внешности на фото, подстраивает стиль текста и добавляет хэштеги для поиска хозяев.</p>
+            <div class="feature-specs">
+                <b>Входные данные:</b> фото питомца, кличка, характер и стиль текста<br>
+                <b>Результат:</b> готовый пост с возможностью скачать в .txt
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("Открыть генератор постов →", key="btn_f2", use_container_width=True):
+            go_to(PAGES[2])
+
+    st.write("")
+    row2_c1, row2_c2 = st.columns(2, gap="large")
+
+    with row2_c1:
+        st.markdown("""
+        <div class="feature-table-card">
+            <span class="feature-badge" style="background:#E0F2FE; color:#0369A1;">Machine Learning • Алгоритм KNN</span>
+            <h4>🥣 Умный ML-подбор рациона</h4>
+            <p>Алгоритм ближайших соседей (K-Nearest Neighbors) анализирует базу из 52 реальных кормов с учётом вида животного, возраста, гипоаллергенности и вашего бюджета, рассчитывая процент совпадения.</p>
+            <div class="feature-specs">
+                <b>База данных:</b> 52 позиции (масс-маркет, премиум, холистики)<br>
+                <b>Результат:</b> топ-3 оптимальных корма с ценой в тенге
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("Открыть подбор рациона →", key="btn_f3", use_container_width=True):
+            go_to(PAGES[3])
+
+    with row2_c2:
+        st.markdown("""
+        <div class="feature-table-card">
+            <span class="feature-badge" style="background:#FEF3C7; color:#B45309;">Интерактивный квест • Детям 7–11 лет</span>
+            <h4>🎮 «Голос хвостатого» — тренажёр эмпатии</h4>
+            <p>Обучающая мини-игра, где ИИ отвечает от лица напуганного котёнка или щенка из приюта. Ребёнок учится понимать язык тела животных, уважать их границы и зарабатывает 5 сердечек доверия.</p>
+            <div class="feature-specs">
+                <b>Герои:</b> котёнок Пушок и щенок Рекс (5 жизненных сцен)<br>
+                <b>Результат:</b> живой диалог с питомцем и диплом друга животных
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("Запустить детскую игру →", key="btn_f4", use_container_width=True):
+            go_to(PAGES[4])
+
+    st.divider()
+
+    # 4. Нижняя секция при прокрутке: ветеринарные клиники и приюты
+    st.markdown("### 🏥 Ветеринарные клиники и приюты для животных (г. Алматы)")
+    st.caption("Полезные точки помощи, куда можно обратиться за очным осмотром врача, приютить питомца или передать помощь.")
+
+    filter_col1, filter_col2 = st.columns([1.2, 2])
+    with filter_col1:
+        place_filter = st.selectbox(
+            "Показать на карте и в списке:",
+            ["Все точки (клиники и приюты)", "Ветеринарная клиника", "Приют и фонд помощи"]
+        )
+
+    filtered_places = [
+        p for p in PLACES_DATA
+        if place_filter == "Все точки (клиники и приюты)" or p["category"] == place_filter
+    ]
+
+    # Интерактивная карта точек
+    map_df = pd.DataFrame([{"lat": p["lat"], "lon": p["lon"]} for p in filtered_places])
+    st.map(map_df, zoom=11, use_container_width=True)
+
+    # Карточки точек в 2 колонки
+    p_cols = st.columns(2, gap="medium")
+    for idx, place in enumerate(filtered_places):
+        badge_cls = "place-type-clinic" if place["category"] == "Ветеринарная клиника" else "place-type-shelter"
+        icon = "🏥" if place["category"] == "Ветеринарная клиника" else "🏡"
+        with p_cols[idx % 2]:
+            st.markdown(f"""
+            <div class="place-card">
+                <span class="{badge_cls}">{icon} {place['category']}</span>
+                <h4 style="margin: 0.2rem 0 0.5rem 0; color: #0F172A;">{place['name']}</h4>
+                <p style="margin: 0 0 0.35rem 0; color: #334155; font-size: 0.92rem;">📍 <b>Адрес:</b> {place['address']}</p>
+                <p style="margin: 0 0 0.35rem 0; color: #334155; font-size: 0.92rem;">🕒 <b>Режим работы:</b> {place['hours']}</p>
+                <p style="margin: 0 0 0.5rem 0; color: #0F766E; font-size: 0.92rem;">📞 <b>Телефон:</b> {place['phone']}</p>
+                <p style="margin: 0; color: #64748B; font-size: 0.88rem;">{place['services']}</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+# =====================================================================
+# СТРАНИЦА 1: АНАЛИЗ СИМПТОМОВ ПО ФОТО
+# =====================================================================
+elif current == PAGES[1]:
+    top_l, top_r = st.columns([4, 1])
+    with top_l:
+        st.subheader("🩺 Анализ симптомов по фото")
+    with top_r:
+        if st.button("← На главную", use_container_width=True):
+            go_to(PAGES[0])
+
     col1, col2 = st.columns([1, 1.15], gap="large")
     with col1:
         with st.container(border=True):
-            st.subheader("1. Исходные данные")
+            st.markdown("#### 1. Исходные данные")
             health_img_file = st.file_uploader("Загрузите фото проблемной зоны или питомца", type=["jpg", "jpeg", "png"], key="health_img")
             if health_img_file:
                 st.image(health_img_file, caption="Загруженный снимок", use_container_width=True)
@@ -450,7 +805,7 @@ with tab1:
 
     with col2:
         with st.container(border=True):
-            st.subheader("2. Заключение ИИ-ассистента")
+            st.markdown("#### 2. Заключение ИИ-ассистента")
             if analyze_btn:
                 if health_img_file or symptoms_text:
                     with st.spinner("Нейросеть изучает изображение и симптомы..."):
@@ -480,12 +835,21 @@ with tab1:
                 </div>
                 """, unsafe_allow_html=True)
 
-# --- МОДУЛЬ 2: ГЕНЕРАТОР ПОСТОВ ---
-with tab2:
+# =====================================================================
+# СТРАНИЦА 2: ГЕНЕРАТОР ПОСТОВ ДЛЯ ПРИСТРОЙСТВА
+# =====================================================================
+elif current == PAGES[2]:
+    top_l, top_r = st.columns([4, 1])
+    with top_l:
+        st.subheader("📱 Генератор постов для пристройства")
+    with top_r:
+        if st.button("← На главную", use_container_width=True):
+            go_to(PAGES[0])
+
     col1, col2 = st.columns([1, 1.15], gap="large")
     with col1:
         with st.container(border=True):
-            st.subheader("1. Карточка питомца")
+            st.markdown("#### 1. Карточка питомца")
             adopt_img_file = st.file_uploader("Фото питомца для публикации", type=["jpg", "jpeg", "png"], key="adopt_img")
             if adopt_img_file:
                 st.image(adopt_img_file, caption="Фото для поста", use_container_width=True)
@@ -496,7 +860,7 @@ with tab2:
 
     with col2:
         with st.container(border=True):
-            st.subheader("2. Готовый текст для Instagram")
+            st.markdown("#### 2. Готовый текст для Instagram")
             if gen_post_btn:
                 if pet_traits or adopt_img_file:
                     with st.spinner("Создаём текст для пристройства..."):
@@ -523,11 +887,20 @@ with tab2:
                 </div>
                 """, unsafe_allow_html=True)
 
-# --- МОДУЛЬ 3: ML-ПОДБОР РАЦИОНА ---
-with tab3:
+# =====================================================================
+# СТРАНИЦА 3: ML-ПОДБОР РАЦИОНА
+# =====================================================================
+elif current == PAGES[3]:
+    top_l, top_r = st.columns([4, 1])
+    with top_l:
+        st.subheader("🥣 ML-подбор рациона")
+    with top_r:
+        if st.button("← На главную", use_container_width=True):
+            go_to(PAGES[0])
+
     df = load_food_data()
     with st.container(border=True):
-        st.subheader(f"Параметры питомца и бюджет (в каталоге {len(df)} позиций)")
+        st.markdown(f"#### Параметры питомца и бюджет (в каталоге {len(df)} позиций)")
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             species = st.selectbox("Вид животного", ["Кошка", "Собака"])
@@ -560,7 +933,7 @@ with tab3:
             <div class="food-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                     <span style="font-size: 1.15rem; font-weight: 700; color: #1E293B;">{row['Название']}</span>
-                    <span style="font-size: 1.1rem; font-weight: 700; color: #2A7B6F;">{row['Цена_тг']:,} ₸</span>
+                    <span style="font-size: 1.1rem; font-weight: 700; color: #0F766E;">{row['Цена_тг']:,} ₸</span>
                 </div>
                 <div style="margin-bottom: 8px;">
                     <span class="food-tag">Точность совпадения: {match_score}%</span>
@@ -570,8 +943,17 @@ with tab3:
             </div>
             """, unsafe_allow_html=True)
 
-# --- МОДУЛЬ 4: ДЕТСКИЙ КВЕСТ ЭМПАТИИ "ГОЛОС ХВОСТАТОГО" ---
-with tab4:
+# =====================================================================
+# СТРАНИЦА 4: ДЕТСКИЙ КВЕСТ ЭМПАТИИ "ГОЛОС ХВОСТАТОГО"
+# =====================================================================
+elif current == PAGES[4]:
+    top_l, top_r = st.columns([4, 1])
+    with top_l:
+        st.subheader("🎮 «Голос хвостатого» — тренажёр эмпатии для детей")
+    with top_r:
+        if st.button("← На главную", use_container_width=True):
+            go_to(PAGES[0])
+
     pet = PET_PROFILES[st.session_state.game_pet]
     hearts = st.session_state.game_hearts
     hearts_visual = "❤️" * hearts + "🤍" * (5 - hearts)
@@ -580,7 +962,7 @@ with tab4:
     with top_g1:
         st.markdown(f"""
         <div class="trust-banner">
-            <div style="font-size: 0.85rem; color: #2A7B6F; font-weight: 600;">ШКАЛА ДОВЕРИЯ ПИТОМЦА</div>
+            <div style="font-size: 0.85rem; color: #0F766E; font-weight: 600;">ШКАЛА ДОВЕРИЯ ПИТОМЦА</div>
             <div style="font-size: 1.7rem; letter-spacing: 3px; margin: 4px 0;">{hearts_visual} <span style="font-size: 1rem; color: #1E293B; font-weight: 700;">({hearts} из 5)</span></div>
             <div style="font-size: 0.88rem; color: #475569;">Помоги питомцу из приюта почувствовать себя в безопасности, чтобы набрать 5 сердечек!</div>
         </div>
@@ -602,7 +984,7 @@ with tab4:
 
     with game_col1:
         with st.container(border=True):
-            st.subheader(pet["title"])
+            st.markdown(f"#### {pet['title']}")
             st.caption(pet["bio"])
             st.divider()
 
@@ -622,7 +1004,7 @@ with tab4:
                 )
                 st.markdown(f"""
                 <div class="diploma-card">
-                    <h3 style="color: #1B4D46; margin-top: 0;">{badge_title}</h3>
+                    <h3 style="color: #0F766E; margin-top: 0;">{badge_title}</h3>
                     <div style="font-size: 1.6rem; margin: 0.5rem 0;">{hearts_visual}</div>
                     <p style="color: #334155; font-size: 0.98rem;">{badge_desc}</p>
                 </div>
@@ -662,7 +1044,7 @@ with tab4:
 
     with game_col2:
         with st.container(border=True):
-            st.subheader("💬 Что говорит и чувствует питомец")
+            st.markdown("#### 💬 Что говорит и чувствует питомец")
             if st.session_state.game_last_reply:
                 if st.session_state.game_last_delta > 0:
                     st.success("❤️ +1 сердечко доверия! Питомец почувствовал твою заботу.")
@@ -686,8 +1068,17 @@ with tab4:
                 </div>
                 """, unsafe_allow_html=True)
 
-# --- МОДУЛЬ 5: ИСТОРИЯ ОБРАЩЕНИЙ ---
-with tab5:
+# =====================================================================
+# СТРАНИЦА 5: ИСТОРИЯ ОБРАЩЕНИЙ
+# =====================================================================
+elif current == PAGES[5]:
+    top_l, top_r = st.columns([4, 1])
+    with top_l:
+        st.subheader(f"🕒 История обращений ({len(st.session_state.history)})")
+    with top_r:
+        if st.button("← На главную", use_container_width=True):
+            go_to(PAGES[0])
+
     if not st.session_state.history:
         with st.container(border=True):
             st.markdown("""
