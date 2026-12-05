@@ -59,7 +59,7 @@ def add_to_history(module_name, query_summary, result_text):
         "result": result_text
     })
 
-# --- ЗАГРУЗКА НАРИСОВАННЫХ СТИКЕРОВ С АВТО-ВЫРЕЗКОЙ ФОНА ---
+# --- ЗАГРУЗКА НАРИСОВАННЫХ СТИКЕРОВ С ВЫРЕЗКОЙ БЕЛОГО, СЕРОГО И ШАХМАТНОГО ФОНА ---
 @st.cache_data(show_spinner=False)
 def process_sticker_to_b64(filepath):
     img = Image.open(filepath).convert("RGBA")
@@ -75,37 +75,106 @@ def process_sticker_to_b64(filepath):
         visited = bytearray(w * h)
         queue = deque()
 
-        def is_bg(r, g, b):
-            if white_corners >= 2:
-                return r >= 244 and g >= 244 and b >= 244
-            return not (r >= 246 and g >= 246 and b >= 246)
+        if white_corners >= 3:
+            # Сплошной белый фон (как у рыжего котика сбоку)
+            def is_white_bg(r, g, b):
+                return r >= 242 and g >= 242 and b >= 242
 
-        for x in range(w):
-            for y in (0, h - 1):
-                r, g, b, a = pixels[x, y]
-                if is_bg(r, g, b):
+            for x in range(w):
+                for y in (0, h - 1):
+                    if is_white_bg(*pixels[x, y][:3]):
+                        idx = y * w + x
+                        if not visited[idx]:
+                            visited[idx] = 1
+                            queue.append((x, y))
+            for y in range(h):
+                for x in (0, w - 1):
+                    if is_white_bg(*pixels[x, y][:3]):
+                        idx = y * w + x
+                        if not visited[idx]:
+                            visited[idx] = 1
+                            queue.append((x, y))
+
+            while queue:
+                cx, cy = queue.popleft()
+                pixels[cx, cy] = (255, 255, 255, 0)
+                for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                    if 0 <= nx < w and 0 <= ny < h:
+                        nidx = ny * w + nx
+                        if not visited[nidx] and is_white_bg(*pixels[nx, ny][:3]):
+                            visited[nidx] = 1
+                            queue.append((nx, ny))
+        else:
+            # Серый или серо-белый шахматный фон вокруг белой рамки стикера
+            # 0 = рисунок/контур, 1 = серый фон, 2 = нейтрально-белый
+            cls = bytearray(w * h)
+            for y in range(h):
+                row_off = y * w
+                for x in range(w):
+                    r, g, b, _ = pixels[x, y]
+                    mx = max(r, g, b)
+                    mn = min(r, g, b)
+                    diff = mx - mn
+                    if diff <= 16 and 115 <= mn and mx <= 232:
+                        cls[row_off + x] = 1
+                    elif diff <= 14 and mn >= 233:
+                        cls[row_off + x] = 2
+
+            # Объединяем белые клетки шахматки, зажатые между серыми клетками, сохраняя белый контур стикера
+            for _ in range(2):
+                for y in range(h):
+                    row_off = y * w
+                    x = 0
+                    while x < w:
+                        if cls[row_off + x] == 2:
+                            start = x
+                            while x < w and cls[row_off + x] == 2:
+                                x += 1
+                            if x - start <= 38:
+                                left_c = 1 if start == 0 else cls[row_off + start - 1]
+                                right_c = 1 if x == w else cls[row_off + x]
+                                if left_c == 1 and right_c == 1:
+                                    for k in range(start, x):
+                                        cls[row_off + k] = 1
+                        else:
+                            x += 1
+
+                for x in range(w):
+                    y = 0
+                    while y < h:
+                        if cls[y * w + x] == 2:
+                            start = y
+                            while y < h and cls[y * w + x] == 2:
+                                y += 1
+                            if y - start <= 38:
+                                top_c = 1 if start == 0 else cls[(start - 1) * w + x]
+                                bot_c = 1 if y == h else cls[y * w + x]
+                                if top_c == 1 and bot_c == 1:
+                                    for k in range(start, y):
+                                        cls[k * w + x] = 1
+                        else:
+                            y += 1
+
+            for x in range(w):
+                for y in (0, h - 1):
                     idx = y * w + x
-                    if not visited[idx]:
+                    if cls[idx] == 1 and not visited[idx]:
                         visited[idx] = 1
                         queue.append((x, y))
-        for y in range(h):
-            for x in (0, w - 1):
-                r, g, b, a = pixels[x, y]
-                if is_bg(r, g, b):
+            for y in range(h):
+                for x in (0, w - 1):
                     idx = y * w + x
-                    if not visited[idx]:
+                    if cls[idx] == 1 and not visited[idx]:
                         visited[idx] = 1
                         queue.append((x, y))
 
-        while queue:
-            cx, cy = queue.popleft()
-            pixels[cx, cy] = (255, 255, 255, 0)
-            for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
-                if 0 <= nx < w and 0 <= ny < h:
-                    nidx = ny * w + nx
-                    if not visited[nidx]:
-                        r, g, b, a = pixels[nx, ny]
-                        if is_bg(r, g, b):
+            while queue:
+                cx, cy = queue.popleft()
+                pixels[cx, cy] = (255, 255, 255, 0)
+                for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                    if 0 <= nx < w and 0 <= ny < h:
+                        nidx = ny * w + nx
+                        if not visited[nidx] and cls[nidx] == 1:
                             visited[nidx] = 1
                             queue.append((nx, ny))
 
@@ -247,7 +316,6 @@ st.markdown("""
         font-size: 0.83rem;
     }
 
-    /* === РАЗДЕЛЬНЫЙ HERO-БАННЕР СО СТИКЕРАМИ И ВИСЯЩИМ КОТИКОМ СБОКУ === */
     @keyframes floatGentle {
         0%, 100% { transform: translateY(0px); }
         50% { transform: translateY(-6px); }
@@ -348,7 +416,6 @@ st.markdown("""
         box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
     }
 
-    /* Нарисованные стикеры в баннере и висящий котик сбоку */
     .banner-duo-sticker {
         width: 305px;
         max-width: 95%;
@@ -389,7 +456,6 @@ st.markdown("""
         user-select: none;
     }
 
-    /* === АНИМАЦИЯ КАРТОЧЕК ПРИ ПРОКРУТКЕ И ВЫГЛЯДЫВАЮЩИЕ ПИТОМЦЫ НА ТАБЛИЧКАХ === */
     .reveal-card {
         transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
                     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
