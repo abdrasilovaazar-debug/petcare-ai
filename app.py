@@ -260,7 +260,6 @@ st.markdown("""
 
     html, body, [class*="css"] {
         font-family: 'Nunito', sans-serif;
-        overflow-x: clip;
     }
 
     [data-testid="stAppViewContainer"], .stApp {
@@ -359,6 +358,10 @@ st.markdown("""
         border-left: 2px dashed rgba(217, 166, 94, 0.5);
         border-radius: 0 25px 25px 0;
     }
+    @media (max-width: 820px) {
+        .split-hero-left { border-radius: 25px 25px 0 0; }
+        .split-hero-right { border-radius: 0 0 25px 25px; border-left: none; border-top: 2px dashed rgba(217, 166, 94, 0.5); }
+    }
 
     .hero-pill {
         display: inline-block;
@@ -383,7 +386,6 @@ st.markdown("""
         display: flex;
         align-items: baseline;
         line-height: 1.1;
-        white-space: nowrap;
     }
     .hero-logo-title .logo-paw {
         width: 0.78em;
@@ -426,139 +428,24 @@ st.markdown("""
         transform: scale(1.04);
     }
     .hanging-cat-sticker {
-    position: absolute;
-    right: -18px;
-    top: 24px;
-    width: 96px;
-    height: auto;
-    z-index: 25;
-    transform-origin: 12px 55px;
-    filter: drop-shadow(0 6px 14px rgba(95, 75, 55, 0.24));
-    animation: swingCat 4.2s ease-in-out infinite;
-    transition: transform 0.3s ease;
-}
-
-@media (max-width: 900px) {
-    .hanging-cat-sticker {
-        right: 6px !important;
-        top: 14px !important;
-        width: 68px !important;
+        position: absolute;
+        right: -86px;
+        top: 22px;
+        width: 112px;
+        height: auto;
+        z-index: 25;
+        transform-origin: 12px 55px;
+        filter: drop-shadow(0 6px 14px rgba(95, 75, 55, 0.24));
+        animation: swingCat 4.2s ease-in-out infinite;
+        transition: transform 0.3s ease;
     }
-    .hero-logo-title {
-        font-size: 2.1rem !important;
+    .hanging-cat-sticker:hover {
+        transform: rotate(6deg) scale(1.05);
     }
-}
-    @media (max-width: 820px) {
-        .block-container {
-            padding-top: 1.4rem !important;
-            padding-left: 0.85rem !important;
-            padding-right: 0.85rem !important;
-        }
-        .split-hero {
-            border-radius: 22px;
-            margin-bottom: 1.3rem;
-        }
-        .split-hero-left {
-            flex: 1 1 100%;
-            padding: 1.55rem 1.25rem 1.45rem 1.25rem;
-            border-radius: 20px 20px 0 0;
-        }
-        .split-hero-right {
-            flex: 1 1 100%;
-            min-height: 200px;
-            padding: 1rem 4.6rem 0.75rem 1rem;
-            border-left: none;
-            border-top: 2px dashed rgba(217, 166, 94, 0.5);
-            border-radius: 0 0 20px 20px;
-        }
-        .hero-logo-title {
-            font-size: 2.15rem !important;
-        }
-        .hero-subtitle {
-            font-size: 0.96rem;
-            margin-bottom: 1rem;
-        }
-        .hero-pill {
-            font-size: 0.76rem;
-            padding: 5px 12px;
-        }
-        .banner-duo-sticker {
-            width: 210px;
-        }
+    @media (max-width: 1050px) {
         .hanging-cat-sticker {
-            top: auto;
-            bottom: 14px;
-            right: 8px;
-            width: 66px;
-        }
-        .about-box {
-            padding: 1.2rem 1.25rem;
-            margin-bottom: 1.6rem;
-        }
-        .feature-table-card {
-            padding: 1.3rem 1.15rem 1.15rem 1.15rem;
-            margin-top: 34px;
-        }
-        .card-peeker-sticker {
-            top: -48px;
-            right: 12px;
-            width: 84px;
-        }
-        .place-card {
-            padding: 1.05rem 1.15rem;
-        }
-    }
-        .split-hero {
-            border-radius: 22px;
-            margin-bottom: 1.3rem;
-        }
-        .split-hero-left {
-            flex: 1 1 100%;
-            padding: 1.65rem 1.3rem 1.5rem 1.3rem;
-            border-radius: 20px 20px 0 0;
-        }
-        .split-hero-right {
-            flex: 1 1 100%;
-            min-height: 200px;
-            padding: 1rem 1rem 0.7rem 1rem;
-            border-left: none;
-            border-top: 2px dashed rgba(217, 166, 94, 0.5);
-            border-radius: 0 0 20px 20px;
-        }
-        .hero-logo-title {
-            font-size: 2.15rem !important;
-        }
-        .hero-subtitle {
-            font-size: 0.96rem;
-            margin-bottom: 1rem;
-        }
-        .hero-pill {
-            font-size: 0.76rem;
-            padding: 5px 12px;
-        }
-        .banner-duo-sticker {
-            width: 220px;
-        }
-        .hanging-cat-sticker {
-            right: 6px;
-            top: 8px;
-            width: 66px;
-        }
-        .about-box {
-            padding: 1.2rem 1.25rem;
-            margin-bottom: 1.6rem;
-        }
-        .feature-table-card {
-            padding: 1.3rem 1.15rem 1.15rem 1.15rem;
-            margin-top: 34px;
-        }
-        .card-peeker-sticker {
-            top: -48px;
-            right: 12px;
-            width: 84px;
-        }
-        .place-card {
-            padding: 1.05rem 1.15rem;
+            right: -22px;
+            width: 88px;
         }
     }
     .sparkle-badge {
