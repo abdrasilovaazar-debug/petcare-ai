@@ -2,7 +2,7 @@ import streamlit as st
 import requests
 import base64
 import io
-import time
+from datetime import datetime, timezone, timedelta
 from PIL import Image
 import pandas as pd
 from sklearn.neighbors import NearestNeighbors
@@ -14,6 +14,18 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+def add_to_history(module_name, query_summary, result_text):
+    kz_time = datetime.now(timezone(timedelta(hours=5))).strftime("%H:%M")
+    st.session_state.history.append({
+        "time": kz_time,
+        "module": module_name,
+        "query": query_summary,
+        "result": result_text
+    })
 
 st.markdown("""
 <style>
@@ -170,17 +182,13 @@ def ask_gemini(prompt, uploaded_file=None):
 
 @st.cache_data
 def load_food_data():
-    data = [
-        {"Название": "Royal Canin Sensitive Skin", "Вид": "Собака", "Возраст_код": 1, "Гипоаллергенный": 1, "Цена_тг": 18500, "Описание": "Для собак с чувствительной кожей и склонностью к аллергии."},
-        {"Название": "Purina ONE Adult", "Вид": "Собака", "Возраст_код": 1, "Гипоаллергенный": 0, "Цена_тг": 7500, "Описание": "Сбалансированный повседневный рацион для активности и иммунитета."},
-        {"Название": "Brit Care Puppy Lamb & Rice", "Вид": "Собака", "Возраст_код": 0, "Гипоаллергенный": 1, "Цена_тг": 14000, "Описание": "Беззерновой рацион с ягнёнком и рисом для роста щенков."},
-        {"Название": "Chappi Мясное изобилие", "Вид": "Собака", "Возраст_код": 1, "Гипоаллергенный": 0, "Цена_тг": 4200, "Описание": "Доступный базовый корм для крупных приютов."},
-        {"Название": "Monge Cat Hypoallergenic", "Вид": "Кошка", "Возраст_код": 1, "Гипоаллергенный": 1, "Цена_тг": 16000, "Описание": "Диетический корм при пищевой непереносимости и дерматитах."},
-        {"Название": "Pro Plan Kitten", "Вид": "Кошка", "Возраст_код": 0, "Гипоаллергенный": 0, "Цена_тг": 11500, "Описание": "Рацион для котят до 1 года, укрепляет иммунитет."},
-        {"Название": "Whiskas Вкусные подушечки", "Вид": "Кошка", "Возраст_код": 1, "Гипоаллергенный": 0, "Цена_тг": 3800, "Описание": "Бюджетный рацион для взрослых домашних и приютских кошек."},
-        {"Название": "Grandorf Senior Holistic", "Вид": "Кошка", "Возраст_код": 2, "Гипоаллергенный": 1, "Цена_тг": 19000, "Описание": "Холистик-корм для пожилых кошек (7+) с защитой почек и суставов."},
-    ]
-    return pd.DataFrame(data)
+    try:
+        return pd.read_csv("foods.csv")
+    except Exception:
+        return pd.DataFrame([
+            {"Название": "Royal Canin Sensitive Skin", "Вид": "Собака", "Возраст_код": 1, "Гипоаллергенный": 1, "Цена_тг": 18500, "Описание": "Для собак с чувствительной кожей."},
+            {"Название": "Monge Cat Hypoallergenic", "Вид": "Кошка", "Возраст_код": 1, "Гипоаллергенный": 1, "Цена_тг": 16000, "Описание": "Диетический корм при пищевой непереносимости."}
+        ])
 
 st.markdown("""
 <div class="hero-card">
@@ -190,10 +198,11 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-tab1, tab2, tab3 = st.tabs([
+tab1, tab2, tab3, tab4 = st.tabs([
     "🩺 Анализ симптомов по фото",
     "📱 Генератор постов для пристройства",
-    "🥣 ML-подбор рациона"
+    "🥣 ML-подбор рациона",
+    f"🕒 История обращений ({len(st.session_state.history)})"
 ])
 
 # --- МОДУЛЬ 1: АНАЛИЗ СИМПТОМОВ ---
@@ -226,6 +235,8 @@ with tab1:
                             )
                             result = ask_gemini(prompt, health_img_file)
                             st.markdown(result)
+                            summary = symptoms_text[:60] + ("..." if len(symptoms_text) > 60 else "") if symptoms_text else "Осмотр по фотографии"
+                            add_to_history("🩺 Анализ симптомов", summary, result)
                         except Exception as e:
                             st.warning(str(e))
                 else:
@@ -266,6 +277,7 @@ with tab2:
                             )
                             result = ask_gemini(prompt, adopt_img_file)
                             st.markdown(result)
+                            add_to_history("📱 Пост для пристройства", pet_name or "Анкета по фото", result)
                             st.divider()
                             st.download_button("📥 Скачать текст поста (.txt)", data=result, file_name=f"post_{pet_name or 'pet'}.txt", mime="text/plain")
                         except Exception as e:
@@ -282,9 +294,9 @@ with tab2:
 
 # --- МОДУЛЬ 3: ML-ПОДБОР РАЦИОНА ---
 with tab3:
+    df = load_food_data()
     with st.container(border=True):
-        st.subheader("Параметры питомца и бюджет")
-        df = load_food_data()
+        st.subheader(f"Параметры питомца и бюджет (в каталоге {len(df)} позиций)")
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             species = st.selectbox("Вид животного", ["Кошка", "Собака"])
@@ -304,11 +316,11 @@ with tab3:
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(subset[features])
         user_vector = scaler.transform([[age_map[age_label], int(hypo), budget]])
-        knn = NearestNeighbors(n_neighbors=min(2, len(subset)), metric="euclidean")
+        knn = NearestNeighbors(n_neighbors=min(3, len(subset)), metric="euclidean")
         knn.fit(X_scaled)
         distances, indices = knn.kneighbors(user_vector)
 
-        st.markdown("### Рекомендованные рационы (алгоритм K-Nearest Neighbors):")
+        st.markdown("### Топ-3 рекомендованных рациона (алгоритм K-Nearest Neighbors):")
         for dist, idx in zip(distances[0], indices[0]):
             row = subset.iloc[idx]
             match_score = max(65, min(99, int(100 - dist * 12)))
@@ -326,3 +338,36 @@ with tab3:
                 <p style="margin: 0; color: #475569; font-size: 0.95rem;">{row['Описание']}</p>
             </div>
             """, unsafe_allow_html=True)
+
+# --- МОДУЛЬ 4: ИСТОРИЯ ОБРАЩЕНИЙ ---
+with tab4:
+    if not st.session_state.history:
+        with st.container(border=True):
+            st.markdown("""
+            <div class="empty-state">
+                <div class="empty-state-icon">🕒</div>
+                <p><b>История обращений пока пуста</b><br>
+                Все проведённые осмотры по фото и сгенерированные анкеты будут автоматически сохраняться здесь в течение сессии.</p>
+            </div>
+            """, unsafe_allow_html=True)
+    else:
+        top_col1, top_col2 = st.columns([3, 1])
+        with top_col1:
+            export_lines = [
+                f"[{item['time']}] {item['module']} — {item['query']}\n{item['result']}\n{'-'*50}"
+                for item in reversed(st.session_state.history)
+            ]
+            st.download_button(
+                "📥 Скачать всю историю (.txt)",
+                data="\n\n".join(export_lines),
+                file_name="empatika_history.txt",
+                mime="text/plain"
+            )
+        with top_col2:
+            if st.button("🗑️ Очистить историю", use_container_width=True):
+                st.session_state.history = []
+                st.rerun()
+
+        for item in reversed(st.session_state.history):
+            with st.expander(f"[{item['time']}] {item['module']} — {item['query']}", expanded=True):
+                st.markdown(item["result"])
