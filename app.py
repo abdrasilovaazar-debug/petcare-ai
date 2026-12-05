@@ -426,26 +426,28 @@ st.markdown("""
         transform: scale(1.04);
     }
     .hanging-cat-sticker {
-        position: absolute;
-        right: -86px;
-        top: 22px;
-        width: 112px;
-        height: auto;
-        z-index: 25;
-        transform-origin: 12px 55px;
-        filter: drop-shadow(0 6px 14px rgba(95, 75, 55, 0.24));
-        animation: swingCat 4.2s ease-in-out infinite;
-        transition: transform 0.3s ease;
+    position: absolute;
+    right: -18px;
+    top: 24px;
+    width: 96px;
+    height: auto;
+    z-index: 25;
+    transform-origin: 12px 55px;
+    filter: drop-shadow(0 6px 14px rgba(95, 75, 55, 0.24));
+    animation: swingCat 4.2s ease-in-out infinite;
+    transition: transform 0.3s ease;
+}
+
+@media (max-width: 900px) {
+    .hanging-cat-sticker {
+        right: 6px !important;
+        top: 14px !important;
+        width: 68px !important;
     }
-    .hanging-cat-sticker:hover {
-        transform: rotate(6deg) scale(1.05);
+    .hero-logo-title {
+        font-size: 2.1rem !important;
     }
-    @media (max-width: 1050px) {
-        .hanging-cat-sticker {
-            right: -14px;
-            width: 84px;
-        }
-    }
+}
     @media (max-width: 820px) {
         .block-container {
             padding-top: 1.4rem !important;
