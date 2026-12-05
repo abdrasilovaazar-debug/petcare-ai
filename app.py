@@ -3,7 +3,10 @@ import streamlit.components.v1 as components
 import requests
 import base64
 import io
+import os
+import glob
 import re
+from collections import deque
 from datetime import datetime, timezone, timedelta
 from PIL import Image
 import pandas as pd
@@ -56,213 +59,126 @@ def add_to_history(module_name, query_summary, result_text):
         "result": result_text
     })
 
-# --- ГЕНЕРАТОР СТИКЕРОВ В BASE64 (ЧТОБЫ РАЗМЕТКА НИКОГДА НЕ ЛОМАЛАСЬ) ---
-def make_sticker_img(svg_body, width, height, css_class="", alt="Питомец"):
-    svg_full = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">{svg_body}</svg>'
-    b64 = base64.b64encode(svg_full.encode("utf-8")).decode("ascii")
-    return f'<img src="data:image/svg+xml;base64,{b64}" class="{css_class}" alt="{alt}" />'
+# --- ЗАГРУЗКА НАРИСОВАННЫХ СТИКЕРОВ С АВТО-ВЫРЕЗКОЙ ФОНА ---
+@st.cache_data(show_spinner=False)
+def process_sticker_to_b64(filepath):
+    img = Image.open(filepath).convert("RGBA")
+    img.thumbnail((540, 540), Image.Resampling.LANCZOS)
+    w, h = img.size
+    pixels = img.load()
+
+    corners = [pixels[0, 0], pixels[w - 1, 0], pixels[0, h - 1], pixels[w - 1, h - 1]]
+    already_transparent = any(c[3] < 128 for c in corners)
+
+    if not already_transparent:
+        white_corners = sum(1 for r, g, b, a in corners if r >= 245 and g >= 245 and b >= 245)
+        visited = bytearray(w * h)
+        queue = deque()
+
+        def is_bg(r, g, b):
+            if white_corners >= 2:
+                return r >= 244 and g >= 244 and b >= 244
+            return not (r >= 246 and g >= 246 and b >= 246)
+
+        for x in range(w):
+            for y in (0, h - 1):
+                r, g, b, a = pixels[x, y]
+                if is_bg(r, g, b):
+                    idx = y * w + x
+                    if not visited[idx]:
+                        visited[idx] = 1
+                        queue.append((x, y))
+        for y in range(h):
+            for x in (0, w - 1):
+                r, g, b, a = pixels[x, y]
+                if is_bg(r, g, b):
+                    idx = y * w + x
+                    if not visited[idx]:
+                        visited[idx] = 1
+                        queue.append((x, y))
+
+        while queue:
+            cx, cy = queue.popleft()
+            pixels[cx, cy] = (255, 255, 255, 0)
+            for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                if 0 <= nx < w and 0 <= ny < h:
+                    nidx = ny * w + nx
+                    if not visited[nidx]:
+                        r, g, b, a = pixels[nx, ny]
+                        if is_bg(r, g, b):
+                            visited[nidx] = 1
+                            queue.append((nx, ny))
+
+    bbox = img.getbbox()
+    if bbox:
+        img = img.crop(bbox)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+def get_sticker_html(base_name, css_class="", alt="Питомец", fallback_svg_body="", fb_w=120, fb_h=120):
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    matches = []
+    for ext in ("png", "jpg", "jpeg", "webp", "PNG", "JPG", "JPEG", "WEBP"):
+        matches.extend(glob.glob(os.path.join(base_dir, f"{base_name}*.{ext}")))
+        matches.extend(glob.glob(f"{base_name}*.{ext}"))
+
+    if matches:
+        b64 = process_sticker_to_b64(matches[0])
+        return f'<img src="data:image/png;base64,{b64}" class="{css_class}" alt="{alt}" />'
+
+    svg_full = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fb_w} {fb_h}" width="{fb_w}" height="{fb_h}">{fallback_svg_body}</svg>'
+    b64_svg = base64.b64encode(svg_full.encode("utf-8")).decode("ascii")
+    return f'<img src="data:image/svg+xml;base64,{b64_svg}" class="{css_class}" alt="{alt}" />'
 
 # Лапка вместо первой буквы "а" в логотипе "Эмп[лапка]тика"
-LOGO_PAW_IMG = make_sticker_img(
+LOGO_PAW_IMG = get_sticker_html(
+    "logo_paw", "logo-paw", "а",
     '<ellipse cx="32" cy="43" rx="14" ry="11" fill="#FCE29C"/>'
     '<ellipse cx="15" cy="27" rx="5.5" ry="7.5" transform="rotate(-22 15 27)" fill="#FCE29C"/>'
     '<ellipse cx="26" cy="19" rx="5.5" ry="8" transform="rotate(-8 26 19)" fill="#FCE29C"/>'
     '<ellipse cx="38" cy="19" rx="5.5" ry="8" transform="rotate(8 38 19)" fill="#FCE29C"/>'
     '<ellipse cx="49" cy="27" rx="5.5" ry="7.5" transform="rotate(22 49 27)" fill="#FCE29C"/>',
-    64, 64, "logo-paw", "а"
+    64, 64
 )
 
-# 1. Новый милый сидящий щенок в бандане + пушистый котёнок для правой части баннера
-BANNER_PUPPY_CAT_IMG = make_sticker_img(
-    # Белая стикерная обводка снизу
-    '<g stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">'
-    '<path d="M55 178 C32 174 28 150 42 142 C38 116 48 92 64 84 C52 72 48 48 62 34 C74 22 98 22 114 34 C128 24 146 34 144 56 C142 70 134 82 126 88 C142 102 146 136 138 178 Z" fill="#FFFFFF"/>'
-    '<path d="M148 178 C142 148 148 122 162 112 C154 96 158 72 174 66 L178 44 L196 58 C206 55 218 55 228 58 L246 44 L250 66 C264 74 266 96 256 112 C270 124 272 150 264 178 Z" fill="#FFFFFF"/>'
-    '</g>'
-    # === СИДЯЩИЙ ЩЕНОК КОРГИ/РЕТРИВЕР ===
-    # Хвостик-помпон
-    '<circle cx="42" cy="154" r="14" fill="#E8B878"/>'
-    '<circle cx="39" cy="151" r="8" fill="#F6D5A3"/>'
-    # Тельце щенка
-    '<path d="M56 96 C44 122 44 156 58 178 L134 178 C144 154 142 120 128 94 Z" fill="#EBBF82"/>'
-    # Белая грудка
-    '<path d="M78 100 C72 124 74 152 84 174 L112 174 C120 152 120 124 112 100 Z" fill="#FFFDF7"/>'
-    # Передние лапки
-    '<rect x="68" y="136" width="17" height="42" rx="8.5" fill="#F5D3A1"/>'
-    '<rect x="108" y="136" width="17" height="42" rx="8.5" fill="#F5D3A1"/>'
-    '<ellipse cx="76" cy="176" rx="11" ry="6.5" fill="#FFFDF7"/>'
-    '<ellipse cx="116" cy="176" rx="11" ry="6.5" fill="#FFFDF7"/>'
-    # Коралловый бандана-ошейник со звёздочкой
-    '<path d="M64 92 Q96 106 126 92 L129 102 Q96 116 61 102 Z" fill="#F28D70"/>'
-    '<polygon points="78,104 114,104 96,126" fill="#F69D82"/>'
-    '<circle cx="96" cy="106" r="5.5" fill="#FCE29C"/>'
-    # Голова щенка (слегка наклонена с любопытством)
-    '<g transform="rotate(-5 95 62)">'
-    # Ушки
-    '<path d="M62 42 C46 50 44 76 56 84 C66 88 72 72 70 52 Z" fill="#C98E54"/>'
-    '<path d="M126 38 C142 44 148 70 136 80 C126 86 118 70 118 50 Z" fill="#C98E54"/>'
-    # Мордочка
-    '<ellipse cx="95" cy="62" rx="36" ry="31" fill="#F4CFA0"/>'
-    '<ellipse cx="95" cy="70" rx="20" ry="15" fill="#FFFDF7"/>'
-    # Бровки, большие добрые глазки
-    '<path d="M74 46 Q80 42 85 45" stroke="#8C5E35" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-    '<path d="M105 45 Q110 42 116 46" stroke="#8C5E35" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-    '<circle cx="80" cy="56" r="5.5" fill="#36281E"/>'
-    '<circle cx="78.2" cy="54" r="2" fill="#FFFFFF"/>'
-    '<circle cx="110" cy="56" r="5.5" fill="#36281E"/>'
-    '<circle cx="108.2" cy="54" r="2" fill="#FFFFFF"/>'
-    # Носик, ротик и румянец
-    '<ellipse cx="95" cy="65" rx="6" ry="4.2" fill="#36281E"/>'
-    '<path d="M87 72 Q91 77 95 72 Q99 77 103 72" stroke="#5E4330" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-    '<ellipse cx="69" cy="66" rx="5.5" ry="3.2" fill="#F69D82" fill-opacity="0.6"/>'
-    '<ellipse cx="121" cy="66" rx="5.5" ry="3.2" fill="#F69D82" fill-opacity="0.6"/>'
-    '</g>'
-    # === ПУШИСТЫЙ СИДЯЩИЙ КОТИК РЯДОМ ===
-    # Изогнутый хвостик
-    '<path d="M254 166 C278 156 282 126 270 114 C265 109 259 114 263 120 C271 130 268 150 250 158 Z" fill="#9DB391"/>'
-    # Тело котика
-    '<path d="M164 114 C154 136 154 162 166 178 L246 178 C256 162 256 136 246 114 Z" fill="#B5C7AA"/>'
-    '<ellipse cx="205" cy="144" rx="22" ry="26" fill="#FFFDF8"/>'
-    # Лапки котика
-    '<ellipse cx="186" cy="176" rx="11" ry="6.5" fill="#FFFDF8"/>'
-    '<ellipse cx="224" cy="176" rx="11" ry="6.5" fill="#FFFDF8"/>'
-    # Голова котика
-    '<ellipse cx="206" cy="88" rx="34" ry="28" fill="#B5C7AA"/>'
-    # Ушки котика
-    '<polygon points="175,72 177,44 198,62" fill="#B5C7AA"/>'
-    '<polygon points="179,69 180,51 194,63" fill="#F6A696"/>'
-    '<polygon points="214,62 235,44 237,72" fill="#B5C7AA"/>'
-    '<polygon points="218,63 232,51 233,69" fill="#F6A696"/>'
-    # Довольные глазки-дуги
-    '<path d="M185 86 Q191 79 197 86" stroke="#364232" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-    '<path d="M215 86 Q221 79 227 86" stroke="#364232" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-    '<polygon points="202,91 210,91 206,96" fill="#F28D70"/>'
-    '<path d="M198 99 Q202 103 206 99 Q210 103 214 99" stroke="#364232" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-    '<ellipse cx="182" cy="94" rx="5.5" ry="3.2" fill="#F69D82" fill-opacity="0.65"/>'
-    '<ellipse cx="230" cy="94" rx="5.5" ry="3.2" fill="#F69D82" fill-opacity="0.65"/>'
-    # Искорки вокруг
-    '<path d="M146 34 L149 42 L157 45 L149 48 L146 56 L143 48 L135 45 L143 42 Z" fill="#F2B84B"/>'
-    '<circle cx="256" cy="36" r="3.5" fill="#F28D70"/>',
-    295, 195, "banner-duo-sticker", "Щенок и котик"
+# 1. Нарисованный щенок и котёнок в баннер (banner_pets.*)
+BANNER_PETS_IMG = get_sticker_html(
+    "banner_pets", "banner-duo-sticker", "Щенок и котёнок",
+    '<circle cx="95" cy="70" r="45" fill="#F4CFA0"/><circle cx="195" cy="80" r="40" fill="#B5C7AA"/>',
+    280, 160
 )
 
-# 2. Котик, висящий сбоку баннера (держится лапками за край и любопытно заглядывает)
-HANGING_CAT_IMG = make_sticker_img(
-    # Белая стикерная обводка
-    '<g stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">'
-    '<path d="M36 42 L34 14 L54 28 C64 24 76 24 86 28 L106 14 L104 42 C114 52 114 68 104 78 C112 94 112 126 104 146 C118 156 120 176 106 184 C94 190 86 178 90 166 L54 166 C42 166 36 154 44 144 C36 128 38 96 46 80 C32 76 24 66 28 56 C30 50 34 46 36 42 Z" fill="#FFFFFF"/>'
-    '</g>'
-    # Изогнутый полосатый хвостик снизу справа
-    '<path d="M98 144 C118 152 122 174 108 182 C98 187 92 179 98 172 C106 165 104 156 92 152 Z" fill="#E89A65"/>'
-    # Туловище висящего котика
-    '<path d="M52 74 C44 98 44 134 52 156 L96 156 C104 134 104 98 96 74 Z" fill="#F2AD78"/>'
-    '<ellipse cx="66" cy="116" rx="14" ry="26" fill="#FFFDF8"/>'
-    # Задние лапки, болтающиеся внизу
-    '<ellipse cx="52" cy="156" rx="12" ry="7.5" fill="#FFFDF8"/>'
-    '<ellipse cx="86" cy="158" rx="12" ry="7.5" fill="#F2AD78"/>'
-    # Голова котика
-    '<ellipse cx="70" cy="52" rx="32" ry="26" fill="#F2AD78"/>'
-    '<path d="M52 54 C52 44 62 40 70 46 C78 40 88 44 88 54 C88 68 78 76 70 76 C62 76 52 68 52 54 Z" fill="#FFFDF8"/>'
-    # Ушки
-    '<polygon points="41,38 39,14 60,30" fill="#F2AD78"/>'
-    '<polygon points="44,35 43,20 56,30" fill="#F6A696"/>'
-    '<polygon points="80,30 101,14 99,38" fill="#F2AD78"/>'
-    '<polygon points="84,30 97,20 96,35" fill="#F6A696"/>'
-    # Полоски на лбу
-    '<rect x="68" y="28" width="4" height="9" rx="2" fill="#C9733E"/>'
-    '<rect x="61" y="30" width="3.5" height="7" rx="1.7" fill="#C9733E"/>'
-    '<rect x="75.5" y="30" width="3.5" height="7" rx="1.7" fill="#C9733E"/>'
-    # Большие любопытные глаза, смотрящие влево на баннер
-    '<circle cx="56" cy="51" r="6.5" fill="#36281E"/>'
-    '<circle cx="54" cy="49" r="2.3" fill="#FFFFFF"/>'
-    '<circle cx="82" cy="51" r="6.5" fill="#36281E"/>'
-    '<circle cx="80" cy="49" r="2.3" fill="#FFFFFF"/>'
-    # Носик, ротик и усики
-    '<polygon points="66,57 72,57 69,61" fill="#F28D70"/>'
-    '<path d="M63 64 Q66 68 69 64 Q72 68 75 64" stroke="#4A3728" stroke-width="2" fill="none" stroke-linecap="round"/>'
-    # Передние лапки, которыми котик держится за край баннера слева!
-    '<ellipse cx="34" cy="64" rx="13" ry="8.5" fill="#FFFDF8" stroke="#E5D5C3" stroke-width="1.5"/>'
-    '<ellipse cx="36" cy="88" rx="13" ry="8.5" fill="#FFFDF8" stroke="#E5D5C3" stroke-width="1.5"/>',
-    130, 195, "hanging-cat-sticker", "Любопытный котик сбоку"
+# 2. Рыжий котик сбоку баннера (hanging_cat.*)
+HANGING_CAT_IMG = get_sticker_html(
+    "hanging_cat", "hanging-cat-sticker", "Любопытный котик сбоку баннера",
+    '<ellipse cx="65" cy="95" rx="35" ry="55" fill="#F2AD78"/>',
+    130, 190
 )
 
-# 3. Любопытный сидящий котёнок, забирающийся на табличку (лапки свисают на карточку)
-PEEK_CAT_CARD_IMG = make_sticker_img(
-    '<g stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">'
-    '<path d="M26 56 L24 18 L52 36 C64 31 78 31 90 36 L118 18 L116 56 C126 68 124 88 108 96 L34 96 C18 88 16 68 26 56 Z" fill="#FFFFFF"/>'
-    '</g>'
-    # Голова котёнка
-    '<ellipse cx="71" cy="62" rx="42" ry="31" fill="#9DB391"/>'
-    '<ellipse cx="71" cy="69" rx="26" ry="20" fill="#FFFDF8"/>'
-    # Ушки
-    '<polygon points="31,48 28,18 55,36" fill="#9DB391"/>'
-    '<polygon points="35,44 33,25 50,37" fill="#F69D82"/>'
-    '<polygon points="87,36 114,18 111,48" fill="#9DB391"/>'
-    '<polygon points="92,37 109,25 107,44" fill="#F69D82"/>'
-    # Любопытные большие глаза, смотрящие вниз на текст таблички
-    '<circle cx="53" cy="60" r="7" fill="#2E352B"/>'
-    '<circle cx="51" cy="58" r="2.4" fill="#FFFFFF"/>'
-    '<circle cx="89" cy="60" r="7" fill="#2E352B"/>'
-    '<circle cx="87" cy="58" r="2.4" fill="#FFFFFF"/>'
-    '<polygon points="68,67 74,67 71,71" fill="#F28D70"/>'
-    '<path d="M64 74 Q67.5 78 71 74 Q74.5 78 78 74" stroke="#3B4237" stroke-width="2.1" fill="none" stroke-linecap="round"/>'
-    '<ellipse cx="42" cy="69" rx="5.5" ry="3" fill="#F69D82" fill-opacity="0.6"/>'
-    '<ellipse cx="100" cy="69" rx="5.5" ry="3" fill="#F69D82" fill-opacity="0.6"/>'
-    # Две пухлые лапки на краю карточки
-    '<ellipse cx="48" cy="91" rx="12" ry="7.5" fill="#FFFDF8" stroke="#D5DEC9" stroke-width="1.5"/>'
-    '<ellipse cx="94" cy="91" rx="12" ry="7.5" fill="#FFFDF8" stroke="#D5DEC9" stroke-width="1.5"/>',
-    142, 106, "card-peeker-sticker", "Любопытный котёнок на карточке"
+# 3. Выглядывающий котёнок на верхнем крае табличек (peek_cat.*)
+PEEK_CAT_IMG = get_sticker_html(
+    "peek_cat", "card-peeker-sticker", "Любопытный котёнок",
+    '<ellipse cx="70" cy="60" rx="40" ry="30" fill="#9DB391"/>',
+    140, 100
+)
+PEEK_CAT_FLIP_IMG = get_sticker_html(
+    "peek_cat", "card-peeker-sticker flip-x", "Любопытный котёнок",
+    '<ellipse cx="70" cy="60" rx="40" ry="30" fill="#9DB391"/>',
+    140, 100
 )
 
-# 4. Любопытный щенок, выглядывающий из-за верхнего края таблички
-PEEK_PUPPY_CARD_IMG = make_sticker_img(
-    '<g stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">'
-    '<path d="M24 52 C14 64 16 84 28 88 C32 94 42 96 54 96 L94 96 C106 96 116 94 120 88 C132 84 134 64 124 52 C122 32 102 22 74 22 C46 22 26 32 24 52 Z" fill="#FFFFFF"/>'
-    '</g>'
-    # Висячие ушки
-    '<ellipse cx="28" cy="62" rx="11" ry="22" transform="rotate(14 28 62)" fill="#C98E54"/>'
-    '<ellipse cx="120" cy="62" rx="11" ry="22" transform="rotate(-14 120 62)" fill="#C98E54"/>'
-    # Голова щенка
-    '<ellipse cx="74" cy="58" rx="40" ry="32" fill="#F4CFA0"/>'
-    '<ellipse cx="74" cy="67" rx="22" ry="17" fill="#FFFDF7"/>'
-    # Любопытные глазки
-    '<circle cx="56" cy="54" r="6.5" fill="#36281E"/>'
-    '<circle cx="54" cy="52" r="2.2" fill="#FFFFFF"/>'
-    '<circle cx="92" cy="54" r="6.5" fill="#36281E"/>'
-    '<circle cx="90" cy="52" r="2.2" fill="#FFFFFF"/>'
-    '<ellipse cx="74" cy="63" rx="6.5" ry="4.5" fill="#36281E"/>'
-    '<path d="M66 71 Q70 76 74 71 Q78 76 82 71" stroke="#5E4330" stroke-width="2.1" fill="none" stroke-linecap="round"/>'
-    # Лапки на краю таблички
-    '<ellipse cx="50" cy="90" rx="12" ry="7.5" fill="#F5D3A1" stroke="#DFB47E" stroke-width="1.5"/>'
-    '<ellipse cx="98" cy="90" rx="12" ry="7.5" fill="#F5D3A1" stroke="#DFB47E" stroke-width="1.5"/>',
-    148, 106, "card-peeker-sticker", "Любопытный щенок на карточке"
+# 4. Выглядывающий щенок на верхнем крае табличек (peek_puppy.*)
+PEEK_PUPPY_IMG = get_sticker_html(
+    "peek_puppy", "card-peeker-sticker", "Любопытный щенок",
+    '<ellipse cx="70" cy="60" rx="40" ry="30" fill="#F4CFA0"/>',
+    140, 100
 )
-
-# 5. Маленький рыжий котик, сидящий сбоку на нижней карточке
-SITTING_GINGER_CAT_IMG = make_sticker_img(
-    '<g stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">'
-    '<path d="M32 48 L30 16 L54 32 C64 28 76 28 86 32 L110 16 L108 48 C118 58 116 76 106 86 C114 98 114 116 104 126 L36 126 C26 116 26 98 34 86 C24 76 22 58 32 48 Z" fill="#FFFFFF"/>'
-    '</g>'
-    # Тельце сидящего котика
-    '<path d="M38 82 C30 98 30 116 38 126 L102 126 C110 116 110 98 102 82 Z" fill="#F29B7E"/>'
-    '<ellipse cx="70" cy="104" rx="18" ry="20" fill="#FFFDF8"/>'
-    # Голова
-    '<ellipse cx="70" cy="56" rx="36" ry="28" fill="#F29B7E"/>'
-    '<polygon points="36,44 33,18 57,34" fill="#F29B7E"/>'
-    '<polygon points="40,40 38,24 53,35" fill="#FCE29C"/>'
-    '<polygon points="83,34 107,18 104,44" fill="#F29B7E"/>'
-    '<polygon points="87,35 102,24 100,40" fill="#FCE29C"/>'
-    # Глазки с интересом
-    '<circle cx="54" cy="55" r="6" fill="#36281E"/>'
-    '<circle cx="52" cy="53" r="2" fill="#FFFFFF"/>'
-    '<circle cx="86" cy="55" r="6" fill="#36281E"/>'
-    '<circle cx="84" cy="53" r="2" fill="#FFFFFF"/>'
-    '<polygon points="67,61 73,61 70,65" fill="#D96248"/>'
-    '<path d="M64 68 Q67 72 70 68 Q73 72 76 68" stroke="#4A3228" stroke-width="2" fill="none" stroke-linecap="round"/>'
-    # Лапки
-    '<ellipse cx="54" cy="124" rx="10" ry="6" fill="#FFFDF8"/>'
-    '<ellipse cx="86" cy="124" rx="10" ry="6" fill="#FFFDF8"/>',
-    140, 136, "card-sitter-sticker", "Сидящий котик"
+PEEK_PUPPY_FLIP_IMG = get_sticker_html(
+    "peek_puppy", "card-peeker-sticker flip-x", "Любопытный щенок",
+    '<ellipse cx="70" cy="60" rx="40" ry="30" fill="#F4CFA0"/>',
+    140, 100
 )
 
 # --- СТИЛИ, ПАЛИТРА, ДОРОЖКА ИЗ ЛАПОК И АНИМАЦИЯ ПРОКРУТКИ ---
@@ -277,7 +193,6 @@ st.markdown("""
         font-family: 'Nunito', sans-serif;
     }
 
-    /* Фон в палитре (нежно-зелёный, коралловый, жёлтый) с дорожкой из лапок при прокрутке */
     [data-testid="stAppViewContainer"], .stApp {
         background-color: #FFFDF7;
         background-image:
@@ -299,7 +214,6 @@ st.markdown("""
         max-width: 1120px;
     }
 
-    /* Левая панель */
     [data-testid="stSidebar"] {
         background: linear-gradient(180deg, #F4F7F1 0%, #FFF4EF 52%, #FFFBE8 100%);
         border-right: 1px solid #E5DEC9;
@@ -340,7 +254,7 @@ st.markdown("""
     }
     @keyframes swingCat {
         0%, 100% { transform: rotate(0deg); }
-        50% { transform: rotate(4deg); }
+        50% { transform: rotate(3.5deg); }
     }
 
     .split-hero {
@@ -367,12 +281,12 @@ st.markdown("""
     .split-hero-right {
         flex: 1 1 340px;
         background: linear-gradient(145deg, #FFF8E3 0%, #FCE29C 55%, #FDE5D9 100%);
-        padding: 1.4rem 1.8rem 1rem 1.2rem;
+        padding: 1.2rem 1.8rem 0.8rem 1.2rem;
         display: flex;
         align-items: flex-end;
         justify-content: center;
         position: relative;
-        min-height: 270px;
+        min-height: 275px;
         border-left: 2px dashed rgba(217, 166, 94, 0.5);
         border-radius: 0 25px 25px 0;
     }
@@ -434,32 +348,38 @@ st.markdown("""
         box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
     }
 
-    /* Стикеры в баннере и висящий котик сбоку */
+    /* Нарисованные стикеры в баннере и висящий котик сбоку */
     .banner-duo-sticker {
-        width: 275px;
-        max-width: 92%;
+        width: 305px;
+        max-width: 95%;
         height: auto;
-        filter: drop-shadow(0 8px 14px rgba(110, 88, 62, 0.2));
+        filter: drop-shadow(0 8px 16px rgba(110, 88, 62, 0.22));
         animation: floatGentle 4.8s ease-in-out infinite;
         transition: transform 0.3s ease;
     }
     .banner-duo-sticker:hover {
-        transform: scale(1.05);
+        transform: scale(1.04);
     }
     .hanging-cat-sticker {
         position: absolute;
-        right: -34px;
-        top: 26px;
-        width: 102px;
+        right: -86px;
+        top: 22px;
+        width: 112px;
         height: auto;
         z-index: 25;
-        transform-origin: 25px 60px;
-        filter: drop-shadow(0 6px 12px rgba(95, 75, 55, 0.24));
+        transform-origin: 12px 55px;
+        filter: drop-shadow(0 6px 14px rgba(95, 75, 55, 0.24));
         animation: swingCat 4.2s ease-in-out infinite;
-        pointer-events: auto;
+        transition: transform 0.3s ease;
     }
     .hanging-cat-sticker:hover {
-        transform: rotate(8deg) scale(1.06);
+        transform: rotate(6deg) scale(1.05);
+    }
+    @media (max-width: 1050px) {
+        .hanging-cat-sticker {
+            right: -22px;
+            width: 88px;
+        }
     }
     .sparkle-badge {
         position: absolute;
@@ -469,7 +389,7 @@ st.markdown("""
         user-select: none;
     }
 
-    /* === АНИМАЦИЯ КАРТОЧЕК ПРИ ПРОКРУТКЕ И ЛЮБОПЫТНЫЕ ПИТОМЦЫ НА ТАБЛИЧКАХ === */
+    /* === АНИМАЦИЯ КАРТОЧЕК ПРИ ПРОКРУТКЕ И ВЫГЛЯДЫВАЮЩИЕ ПИТОМЦЫ НА ТАБЛИЧКАХ === */
     .reveal-card {
         transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
                     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
@@ -496,7 +416,7 @@ st.markdown("""
         border: 1.5px solid #DCE6D5;
         border-left: 6px solid #9DB391;
         box-shadow: 0 6px 20px rgba(114, 143, 100, 0.08);
-        margin-bottom: 2.3rem;
+        margin-bottom: 2.6rem;
     }
     .about-box h3 {
         font-family: 'Comfortaa', cursive, sans-serif;
@@ -512,44 +432,36 @@ st.markdown("""
         margin: 0;
     }
 
-    /* Карточки-таблички с любопытными котятами/щенками на верхнем краю */
     .feature-table-card {
         position: relative;
         overflow: visible;
         background: rgba(255, 255, 255, 0.96);
         border-radius: 20px;
-        padding: 1.55rem 1.6rem;
+        padding: 1.65rem 1.6rem 1.5rem 1.6rem;
         border: 1.5px solid #EAE4D7;
         box-shadow: 0 8px 22px rgba(120, 105, 85, 0.06);
         height: 100%;
-        margin-top: 26px;
+        margin-top: 44px;
         margin-bottom: 0.6rem;
     }
     .card-peeker-sticker {
         position: absolute;
-        top: -54px;
+        top: -66px;
         right: 22px;
-        width: 96px;
+        width: 118px;
         height: auto;
         z-index: 15;
-        filter: drop-shadow(0 4px 8px rgba(90, 75, 55, 0.18));
+        filter: drop-shadow(0 4px 10px rgba(90, 75, 55, 0.18));
         transition: transform 0.3s ease;
+    }
+    .card-peeker-sticker.flip-x {
+        transform: scaleX(-1);
     }
     .feature-table-card:hover .card-peeker-sticker {
-        transform: translateY(-4px) scale(1.06);
+        transform: translateY(-4px) scale(1.05);
     }
-    .card-sitter-sticker {
-        position: absolute;
-        top: -64px;
-        right: 20px;
-        width: 88px;
-        height: auto;
-        z-index: 15;
-        filter: drop-shadow(0 4px 8px rgba(90, 75, 55, 0.18));
-        transition: transform 0.3s ease;
-    }
-    .feature-table-card:hover .card-sitter-sticker {
-        transform: translateY(-4px) rotate(-3deg);
+    .feature-table-card:hover .card-peeker-sticker.flip-x {
+        transform: scaleX(-1) translateY(-4px) scale(1.05);
     }
 
     .feature-badge {
@@ -581,7 +493,6 @@ st.markdown("""
         border: 1px solid #EFE9D8;
     }
 
-    /* Карточки ветклиник и приютов */
     .place-card {
         background: rgba(255, 255, 255, 0.96);
         border-radius: 18px;
@@ -611,7 +522,6 @@ st.markdown("""
         margin-bottom: 0.45rem;
     }
 
-    /* Кнопки и внутренние элементы модулей */
     .stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #EC8B6E 0%, #D97154 100%);
         color: white;
@@ -1035,10 +945,9 @@ with st.sidebar:
 current = st.session_state.active_page
 
 # =====================================================================
-# СТРАНИЦА 0: ГЛАВНАЯ (РАЗДЕЛЬНЫЙ БАННЕР + ЛЮБОПЫТНЫЕ ПИТОМЦЫ НА КАРТОЧКАХ)
+# СТРАНИЦА 0: ГЛАВНАЯ (НАРИСОВАННЫЕ СТИКЕРЫ НА БАННЕРЕ И ТАБЛИЧКАХ)
 # =====================================================================
 if current == PAGES[0]:
-    # 1. Раздельный Hero-баннер со стикером щенка и котика + висящим котиком сбоку
     hero_html = (
         f'<div class="split-hero">'
         f'<div class="split-hero-left">'
@@ -1055,14 +964,13 @@ if current == PAGES[0]:
         f'<div class="split-hero-right">'
         f'<span class="sparkle-badge" style="top: 18px; left: 22px;">✦</span>'
         f'<span class="sparkle-badge" style="top: 32px; right: 54px; font-size: 1rem;">✦</span>'
-        f'{BANNER_PUPPY_CAT_IMG}'
+        f'{BANNER_PETS_IMG}'
         f'</div>'
         f'{HANGING_CAT_IMG}'
         f'</div>'
     )
     st.markdown(hero_html, unsafe_allow_html=True)
 
-    # 2. Краткое описание сайта
     about_html = (
         '<div class="about-box reveal-card">'
         '<h3>О платформе «Эмпатика»</h3>'
@@ -1073,14 +981,13 @@ if current == PAGES[0]:
     )
     st.markdown(about_html, unsafe_allow_html=True)
 
-    # 3. Описания функций в табличках с сидящими и выглядывающими питомцами
     st.markdown("### ✨ Основные возможности платформы")
     row1_c1, row1_c2 = st.columns(2, gap="large")
 
     with row1_c1:
         card1_html = (
             f'<div class="feature-table-card reveal-card" style="border-top: 5px solid #9DB391;">'
-            f'{PEEK_CAT_CARD_IMG}'
+            f'{PEEK_CAT_IMG}'
             f'<span class="feature-badge" style="background:#EBF2E7; color:#4E6B41;">Компьютерное зрение • Gemini AI</span>'
             f'<h4>🩺 Анализ симптомов по фото</h4>'
             f'<p>Загрузите снимок проблемной зоны или опишите поведение питомца. Нейросеть оценит визуальные признаки, подскажет уровень срочности визита к ветеринару (🟢 / 🟡 / 🔴) и даст безопасные первичные рекомендации.</p>'
@@ -1094,7 +1001,7 @@ if current == PAGES[0]:
     with row1_c2:
         card2_html = (
             f'<div class="feature-table-card reveal-card" style="border-top: 5px solid #F69D82;">'
-            f'{PEEK_PUPPY_CARD_IMG}'
+            f'{PEEK_PUPPY_IMG}'
             f'<span class="feature-badge" style="background:#FDECE6; color:#BD593D;">Генеративный ИИ • Помощь приютам</span>'
             f'<h4>📱 Генератор постов для пристройства</h4>'
             f'<p>Помогает волонтёрам быстро создавать трогательные анкеты для Instagram и соцсетей. ИИ сам подмечает милые детали внешности на фото, подстраивает стиль текста и добавляет хэштеги для поиска хозяев.</p>'
@@ -1111,7 +1018,7 @@ if current == PAGES[0]:
     with row2_c1:
         card3_html = (
             f'<div class="feature-table-card reveal-card" style="border-top: 5px solid #F2C96B;">'
-            f'{SITTING_GINGER_CAT_IMG}'
+            f'{PEEK_PUPPY_FLIP_IMG}'
             f'<span class="feature-badge" style="background:#FEF5DC; color:#8F6914;">Machine Learning • Алгоритм KNN</span>'
             f'<h4>🥣 Умный ML-подбор рациона</h4>'
             f'<p>Алгоритм ближайших соседей (K-Nearest Neighbors) анализирует базу из 52 реальных кормов с учётом вида животного, возраста, гипоаллергенности и вашего бюджета, рассчитывая процент совпадения.</p>'
@@ -1125,7 +1032,7 @@ if current == PAGES[0]:
     with row2_c2:
         card4_html = (
             f'<div class="feature-table-card reveal-card" style="border-top: 5px solid #E5987E;">'
-            f'{PEEK_CAT_CARD_IMG}'
+            f'{PEEK_CAT_FLIP_IMG}'
             f'<span class="feature-badge" style="background:#F4EFE6; color:#5B784E;">Интерактивный квест • Детям 7–11 лет</span>'
             f'<h4>🎮 «Голос хвостатого» — тренажёр эмпатии</h4>'
             f'<p>Обучающая мини-игра, где ИИ отвечает от лица напуганного котёнка или щенка из приюта. Ребёнок учится понимать язык тела животных, уважать их границы и зарабатывает 5 сердечек доверия.</p>'
@@ -1138,7 +1045,6 @@ if current == PAGES[0]:
 
     st.divider()
 
-    # 4. Нижняя секция при прокрутке: ветеринарные клиники и приюты
     st.markdown("### 🏥 Ветеринарные клиники и приюты для животных (г. Алматы)")
     st.caption("Полезные точки помощи, куда можно обратиться за очным осмотром врача, приютить питомца или передать помощь.")
 
@@ -1174,7 +1080,6 @@ if current == PAGES[0]:
             )
             st.markdown(place_html, unsafe_allow_html=True)
 
-    # Скрипт плавной анимации появления карточек при прокрутке
     components.html("""
     <script>
     (function() {
