@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import requests
 import base64
 import io
@@ -60,12 +61,166 @@ def add_to_history(module_name, query_summary, result_text):
 # --- ВЕКТОРНАЯ ЛАПКА ДЛЯ ЛОГОТИПА "Эмп[лапка]тика" ---
 LOGO_PAW_SVG = """<svg class="logo-paw" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="а"><ellipse cx="32" cy="43" rx="14" ry="11" fill="#FCE29C"/><ellipse cx="15" cy="27" rx="5.5" ry="7.5" transform="rotate(-22 15 27)" fill="#FCE29C"/><ellipse cx="26" cy="19" rx="5.5" ry="8" transform="rotate(-8 26 19)" fill="#FCE29C"/><ellipse cx="38" cy="19" rx="5.5" ry="8" transform="rotate(8 38 19)" fill="#FCE29C"/><ellipse cx="49" cy="27" rx="5.5" ry="7.5" transform="rotate(22 49 27)" fill="#FCE29C"/></svg>"""
 
-# --- СТИЛИ, ПАЛИТРА И ДОРОЖКА ИЗ ЛАПОК НА ФОНЕ ---
+# --- ПАСТЕЛЬНЫЕ СТИКЕРЫ КОШЕК И СОБАК С БЕЛОЙ КОНТУРНОЙ ОБВОДКОЙ ---
+STICKER_FRIENDS_SVG = """
+<svg viewBox="0 0 280 225" width="245" height="196" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="diecut1" x="-15%" y="-15%" width="130%" height="130%">
+      <feMorphology in="SourceAlpha" result="DILATED" operator="dilate" radius="6"/>
+      <feFlood flood-color="#FFFFFF" flood-opacity="1" result="WHITE"/>
+      <feComposite in="WHITE" in2="DILATED" operator="in" result="OUTLINE"/>
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#6B5B45" flood-opacity="0.22"/>
+      <feMerge>
+        <feMergeNode in="OUTLINE"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#diecut1)">
+    <!-- Голубая бабочка сверху -->
+    <g transform="translate(178, 22) rotate(12)">
+      <ellipse cx="12" cy="14" rx="10" ry="7" transform="rotate(-28 12 14)" fill="#8AD0E8"/>
+      <ellipse cx="11" cy="24" rx="7" ry="5" transform="rotate(20 11 24)" fill="#A8DDF0"/>
+      <ellipse cx="26" cy="14" rx="10" ry="7" transform="rotate(28 26 14)" fill="#8AD0E8"/>
+      <ellipse cx="27" cy="24" rx="7" ry="5" transform="rotate(-20 27 24)" fill="#A8DDF0"/>
+      <rect x="17.5" y="10" width="3" height="18" rx="1.5" fill="#4A5D6E"/>
+    </g>
+
+    <!-- Кремовый щенок слева -->
+    <g transform="translate(18, 28)">
+      <!-- Хвостик -->
+      <path d="M24 148 Q4 142 12 126 Q22 132 34 140 Z" fill="#EBD0AE"/>
+      <!-- Туловище щенка -->
+      <path d="M36 96 C26 125 26 158 46 168 L108 168 C122 156 120 122 108 94 Z" fill="#F4DEC0"/>
+      <!-- Лапки -->
+      <ellipse cx="64" cy="166" rx="13" ry="8" fill="#EBD0AE"/>
+      <ellipse cx="96" cy="166" rx="13" ry="8" fill="#EBD0AE"/>
+      <!-- Красный ошейник -->
+      <path d="M54 90 Q82 102 108 88 L111 98 Q82 112 51 100 Z" fill="#DF6B53"/>
+      <circle cx="88" cy="103" r="4.5" fill="#FCE29C"/>
+      <!-- Голова щенка -->
+      <path d="M44 54 C42 22 72 10 100 18 C124 25 132 48 134 62 C138 74 128 88 110 92 C86 98 50 92 44 54 Z" fill="#F4DEC0"/>
+      <!-- Висячее коричневое ухо -->
+      <path d="M52 28 C34 36 30 74 44 86 C56 94 68 78 66 52 C65 36 58 26 52 28 Z" fill="#7D4E38"/>
+      <!-- Носик, глазик и улыбка -->
+      <ellipse cx="131" cy="66" rx="7.5" ry="5.5" fill="#3B2B23"/>
+      <circle cx="106" cy="52" r="4" fill="#3B2B23"/>
+      <circle cx="107.2" cy="50.8" r="1.3" fill="#FFFFFF"/>
+      <path d="M106 76 Q116 83 125 74" stroke="#6E4E3D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="98" cy="64" rx="6" ry="3.5" fill="#F69D82" fill-opacity="0.55"/>
+    </g>
+
+    <!-- Серо-голубой котик справа -->
+    <g transform="translate(148, 72)">
+      <!-- Изогнутый хвостик -->
+      <path d="M78 112 C104 96 102 52 92 32 C89 26 96 23 99 29 C112 54 114 104 82 122 Z" fill="#6E7F94"/>
+      <!-- Туловище котика -->
+      <path d="M24 64 C16 88 18 118 32 124 L76 124 C88 116 86 86 76 62 Z" fill="#76889E"/>
+      <!-- Грудка -->
+      <ellipse cx="42" cy="84" rx="12" ry="18" fill="#8C9EB3"/>
+      <!-- Лапки -->
+      <ellipse cx="36" cy="123" rx="10" ry="6.5" fill="#67788D"/>
+      <ellipse cx="62" cy="123" rx="10" ry="6.5" fill="#67788D"/>
+      <!-- Голова котика -->
+      <ellipse cx="48" cy="42" rx="31" ry="26" fill="#76889E"/>
+      <!-- Ушки -->
+      <polygon points="22,28 24,4 42,20" fill="#76889E"/>
+      <polygon points="25,25 26,10 38,20" fill="#F4A39B"/>
+      <polygon points="54,20 72,4 74,28" fill="#76889E"/>
+      <polygon points="58,20 70,10 71,25" fill="#F4A39B"/>
+      <!-- Счастливые глазки-дуги -->
+      <path d="M28 39 Q34 33 40 39" stroke="#2D3748" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M52 39 Q58 33 64 39" stroke="#2D3748" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <!-- Носик, ротик и щёчки -->
+      <polygon points="42,45 48,45 45,49" fill="#F4A39B"/>
+      <path d="M39 52 Q45 56 51 52" stroke="#2D3748" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="28" cy="47" rx="5.5" ry="3.2" fill="#F69D82" fill-opacity="0.6"/>
+      <ellipse cx="64" cy="47" rx="5.5" ry="3.2" fill="#F69D82" fill-opacity="0.6"/>
+    </g>
+  </g>
+</svg>
+"""
+
+STICKER_CHIBI_CAT_SVG = """
+<svg viewBox="0 0 130 120" width="102" height="94" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="diecut2" x="-18%" y="-18%" width="136%" height="136%">
+      <feMorphology in="SourceAlpha" result="DILATED" operator="dilate" radius="5"/>
+      <feFlood flood-color="#FFFFFF" flood-opacity="1" result="WHITE"/>
+      <feComposite in="WHITE" in2="DILATED" operator="in" result="OUTLINE"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#6B5B45" flood-opacity="0.2"/>
+      <feMerge>
+        <feMergeNode in="OUTLINE"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#diecut2)">
+    <!-- Ушки -->
+    <polygon points="26,48 24,14 54,32" fill="#E6B87E"/>
+    <polygon points="29,43 28,22 48,33" fill="#F7A79B"/>
+    <polygon points="76,32 106,14 104,48" fill="#8D867E"/>
+    <polygon points="82,33 102,22 101,43" fill="#F7A79B"/>
+    <!-- Мордочка -->
+    <ellipse cx="65" cy="64" rx="44" ry="36" fill="#FFFDF8"/>
+    <path d="M23 56 C26 34 48 28 62 32 C56 48 40 58 23 56 Z" fill="#E6B87E"/>
+    <path d="M107 56 C104 34 82 28 68 32 C74 48 90 58 107 56 Z" fill="#8D867E"/>
+    <!-- Большие глазки -->
+    <circle cx="47" cy="63" r="10.5" fill="#3B332B"/>
+    <circle cx="44" cy="59" r="3.5" fill="#FFFFFF"/>
+    <circle cx="50" cy="66" r="1.6" fill="#FFFFFF"/>
+    <circle cx="83" cy="63" r="10.5" fill="#3B332B"/>
+    <circle cx="80" cy="59" r="3.5" fill="#FFFFFF"/>
+    <circle cx="86" cy="66" r="1.6" fill="#FFFFFF"/>
+    <!-- Носик и милый ротик -->
+    <ellipse cx="65" cy="71" rx="3.5" ry="2.5" fill="#F28D70"/>
+    <path d="M57 76 Q61 81 65 76 Q69 81 73 76" stroke="#4A3F35" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="36" cy="75" rx="6" ry="3.5" fill="#F69D82" fill-opacity="0.55"/>
+    <ellipse cx="94" cy="75" rx="6" ry="3.5" fill="#F69D82" fill-opacity="0.55"/>
+  </g>
+</svg>
+"""
+
+STICKER_GOLDEN_PUP_SVG = """
+<svg viewBox="0 0 140 120" width="108" height="92" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="diecut3" x="-18%" y="-18%" width="136%" height="136%">
+      <feMorphology in="SourceAlpha" result="DILATED" operator="dilate" radius="5"/>
+      <feFlood flood-color="#FFFFFF" flood-opacity="1" result="WHITE"/>
+      <feComposite in="WHITE" in2="DILATED" operator="in" result="OUTLINE"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#6B5B45" flood-opacity="0.2"/>
+      <feMerge>
+        <feMergeNode in="OUTLINE"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#diecut3)">
+    <!-- Пушистое тело золотистого щенка -->
+    <path d="M24 72 C14 52 28 24 58 24 C86 24 102 42 100 66 C116 68 122 86 112 96 C98 106 42 104 26 92 C18 86 18 78 24 72 Z" fill="#ECC688"/>
+    <!-- Лапки -->
+    <ellipse cx="42" cy="98" rx="10" ry="7" fill="#DFB26E"/>
+    <ellipse cx="70" cy="100" rx="10" ry="7" fill="#DFB26E"/>
+    <!-- Голова справа -->
+    <ellipse cx="96" cy="54" rx="25" ry="22" fill="#F3D39B"/>
+    <!-- Ушки -->
+    <ellipse cx="74" cy="46" rx="7" ry="13" transform="rotate(18 74 46)" fill="#D9A65E"/>
+    <ellipse cx="118" cy="48" rx="7" ry="13" transform="rotate(-18 118 48)" fill="#D9A65E"/>
+    <!-- Счастливые глазки и носик -->
+    <path d="M84 50 Q88 44 92 50" stroke="#3B2B23" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M102 50 Q106 44 110 50" stroke="#3B2B23" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="97" cy="59" rx="5.5" ry="4" fill="#3B2B23"/>
+    <ellipse cx="83" cy="58" rx="4.5" ry="2.8" fill="#F69D82" fill-opacity="0.6"/>
+    <ellipse cx="111" cy="58" rx="4.5" ry="2.8" fill="#F69D82" fill-opacity="0.6"/>
+  </g>
+</svg>
+"""
+
+# --- СТИЛИ, ПАЛИТРА, ДОРОЖКА ИЗ ЛАПОК И АНИМАЦИЯ ПРОКРУТКИ ---
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap');
 
-    /* Скрываем футер и кнопку деплоя, оставляя кнопку открытия левого меню */
     footer {visibility: hidden !important;}
     [data-testid="stDeployButton"] {display: none !important;}
 
@@ -90,7 +245,7 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 2.5rem !important;
+        padding-top: 2.3rem !important;
         padding-bottom: 3.5rem !important;
         max-width: 1140px;
     }
@@ -129,41 +284,66 @@ st.markdown("""
         font-size: 0.83rem;
     }
 
-    /* Сочный Hero-баннер с фоновой картинкой кошек и собак и новым шрифтом */
-    .hero-banner {
-        position: relative;
-        background-image:
-            linear-gradient(115deg, rgba(114, 143, 100, 0.88) 0%, rgba(234, 132, 102, 0.84) 54%, rgba(238, 193, 94, 0.86) 100%),
-            url("https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1400&q=85");
-        background-size: cover;
-        background-position: center 38%;
-        padding: 3.4rem 2.8rem;
-        border-radius: 26px;
-        color: #FFFFFF;
-        margin-bottom: 1.6rem;
-        box-shadow: 0 18px 38px rgba(143, 168, 130, 0.28);
-        border: 2px solid rgba(255, 255, 255, 0.45);
+    /* === РАЗДЕЛЬНЫЙ HERO-БАННЕР СО СТИКЕРАМИ === */
+    @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px) rotate(-2deg); }
+        50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    @keyframes floatAlt {
+        0%, 100% { transform: translateY(0px) rotate(6deg); }
+        50% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    .split-hero {
+        display: flex;
+        flex-wrap: wrap;
+        border-radius: 28px;
         overflow: hidden;
+        margin-bottom: 1.7rem;
+        box-shadow: 0 18px 40px rgba(133, 145, 114, 0.24);
+        border: 2.5px solid rgba(255, 255, 255, 0.8);
+        background: #FFFDF8;
+    }
+    .split-hero-left {
+        flex: 1.25 1 420px;
+        background: linear-gradient(135deg, #8DA680 0%, #B4C19B 45%, #F29B7E 100%);
+        padding: 2.8rem 2.5rem;
+        color: #FFFFFF;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+    }
+    .split-hero-right {
+        flex: 1 1 340px;
+        background: linear-gradient(145deg, #FFF8E3 0%, #FCE29C 55%, #FDE5D9 100%);
+        padding: 1.8rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        min-height: 290px;
+        border-left: 2px dashed rgba(217, 166, 94, 0.45);
     }
     .hero-pill {
         display: inline-block;
-        background: rgba(255, 255, 255, 0.24);
+        width: fit-content;
+        background: rgba(255, 255, 255, 0.25);
         backdrop-filter: blur(6px);
         border: 1px solid rgba(255, 255, 255, 0.45);
-        padding: 6px 16px;
+        padding: 6px 15px;
         border-radius: 999px;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         font-weight: 700;
-        letter-spacing: 0.3px;
-        margin-bottom: 1rem;
+        margin-bottom: 0.95rem;
     }
     .hero-logo-title {
         font-family: 'Comfortaa', cursive, sans-serif !important;
         color: #FFFFFF !important;
-        font-size: 3.5rem !important;
+        font-size: 3.4rem !important;
         font-weight: 700 !important;
         margin: 0 0 0.65rem 0 !important;
-        text-shadow: 0 4px 16px rgba(68, 52, 38, 0.28);
+        text-shadow: 0 4px 14px rgba(68, 52, 38, 0.22);
         letter-spacing: 0.5px;
         display: flex;
         align-items: baseline;
@@ -174,20 +354,101 @@ st.markdown("""
         height: 0.78em;
         margin: 0 2px;
         transform: translateY(0.06em);
-        filter: drop-shadow(0 3px 8px rgba(68, 52, 38, 0.25));
+        filter: drop-shadow(0 3px 8px rgba(68, 52, 38, 0.22));
     }
     .hero-subtitle {
         color: rgba(255, 255, 255, 0.98);
-        font-size: 1.16rem;
-        max-width: 720px;
+        font-size: 1.08rem;
         line-height: 1.55;
-        margin: 0;
-        text-shadow: 0 1px 8px rgba(68, 52, 38, 0.22);
+        margin: 0 0 1.2rem 0;
+        text-shadow: 0 1px 6px rgba(68, 52, 38, 0.16);
+    }
+    .hero-tags-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .hero-mini-tag {
+        background: rgba(255, 253, 248, 0.92);
+        color: #4E6B41;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 12px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Композиция стикеров в правой части баннера */
+    .sticker-stage {
+        position: relative;
+        width: 100%;
+        max-width: 380px;
+        height: 255px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .sticker-main {
+        z-index: 2;
+        animation: floatSlow 5.5s ease-in-out infinite;
+        transition: transform 0.3s ease;
+    }
+    .sticker-main:hover {
+        transform: scale(1.06) rotate(2deg);
+    }
+    .sticker-top-right {
+        position: absolute;
+        top: -8px;
+        right: -4px;
+        z-index: 3;
+        animation: floatAlt 4.8s ease-in-out infinite;
+        transition: transform 0.3s ease;
+    }
+    .sticker-top-right:hover {
+        transform: scale(1.12) rotate(-6deg);
+    }
+    .sticker-bottom-left {
+        position: absolute;
+        bottom: -10px;
+        left: -6px;
+        z-index: 3;
+        animation: floatAlt 5.2s ease-in-out infinite reverse;
+        transition: transform 0.3s ease;
+    }
+    .sticker-bottom-left:hover {
+        transform: scale(1.12) rotate(5deg);
+    }
+    .sparkle-dot {
+        position: absolute;
+        color: #E89B3C;
+        font-size: 1.25rem;
+        font-weight: 800;
+        user-select: none;
+        opacity: 0.85;
+    }
+
+    /* === АНИМАЦИЯ ПОЯВЛЕНИЯ КАРТОЧЕК ПРИ ПРОКРУТКЕ === */
+    .reveal-card {
+        transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 0.3s ease;
+    }
+    .reveal-card.scroll-hidden {
+        opacity: 0;
+        transform: translateY(36px) scale(0.97);
+    }
+    .reveal-card.scroll-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    .reveal-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 28px rgba(125, 153, 112, 0.16);
     }
 
     /* Блок краткого описания под баннером */
     .about-box {
-        background: rgba(255, 255, 255, 0.92);
+        background: rgba(255, 255, 255, 0.94);
         backdrop-filter: blur(6px);
         border-radius: 20px;
         padding: 1.6rem 2rem;
@@ -212,7 +473,7 @@ st.markdown("""
 
     /* Карточки-таблички с описанием функций */
     .feature-table-card {
-        background: rgba(255, 255, 255, 0.94);
+        background: rgba(255, 255, 255, 0.95);
         border-radius: 20px;
         padding: 1.5rem 1.6rem;
         border: 1px solid #EAE4D7;
@@ -251,7 +512,7 @@ st.markdown("""
 
     /* Карточки ветклиник и приютов */
     .place-card {
-        background: rgba(255, 255, 255, 0.95);
+        background: rgba(255, 255, 255, 0.96);
         border-radius: 18px;
         padding: 1.35rem 1.55rem;
         border: 1px solid #EAE4D7;
@@ -290,7 +551,7 @@ st.markdown("""
         box-shadow: 0 5px 14px rgba(217, 113, 84, 0.25);
     }
     .stButton > button[kind="secondary"] {
-        background-color: rgba(255, 255, 255, 0.92);
+        background-color: rgba(255, 255, 255, 0.94);
         border: 1.5px solid #CBD8C3;
         color: #4A633F;
         border-radius: 12px;
@@ -707,21 +968,41 @@ with st.sidebar:
 current = st.session_state.active_page
 
 # =====================================================================
-# СТРАНИЦА 0: ГЛАВНАЯ (СОЧНЫЙ БАННЕР + КАРТОЧКИ ФУНКЦИЙ + КЛИНИКИ И ПРИЮТЫ)
+# СТРАНИЦА 0: ГЛАВНАЯ (РАЗДЕЛЬНЫЙ БАННЕР СО СТИКЕРАМИ + АНИМАЦИЯ КАРТОЧЕК)
 # =====================================================================
 if current == PAGES[0]:
-    # 1. Сочный баннер с кошками и собаками на фоне и логотипом "Эмп[лапка]тика"
+    # 1. Раздельный Hero-баннер: слева логотип и описание, справа стикеры кошек и собак
     st.markdown(f"""
-    <div class="hero-banner">
-        <div class="hero-pill">🐾 AI-платформа заботы о животных • Компьютерное зрение + ML</div>
-        <h1 class="hero-logo-title">Эмп{LOGO_PAW_SVG}тика</h1>
-        <p class="hero-subtitle">Умный цифровой помощник для владельцев питомцев, волонтёров приютов и детей: от первичного осмотра по фото до поиска любящего дома.</p>
+    <div class="split-hero">
+        <div class="split-hero-left">
+            <div class="hero-pill">🐾 AI-платформа заботы • Vision + Machine Learning</div>
+            <h1 class="hero-logo-title">Эмп{LOGO_PAW_SVG}тика</h1>
+            <p class="hero-subtitle">
+                Умный и добрый помощник для владельцев питомцев, волонтёров приютов и детей: от первичного осмотра по фото до поиска любящего дома.
+            </p>
+            <div class="hero-tags-row">
+                <span class="hero-mini-tag">🩺 Осмотр по фото</span>
+                <span class="hero-mini-tag">📱 Посты приютам</span>
+                <span class="hero-mini-tag">🥣 Подбор корма</span>
+                <span class="hero-mini-tag">🎮 Детям 7–11 лет</span>
+            </div>
+        </div>
+        <div class="split-hero-right">
+            <div class="sticker-stage">
+                <span class="sparkle-dot" style="top: 12px; left: 18px;">✦</span>
+                <span class="sparkle-dot" style="bottom: 24px; right: 20px;">✦</span>
+                <span class="sparkle-dot" style="top: 44%; left: 6px; font-size: 0.9rem;">•</span>
+                <div class="sticker-top-right" title="Котёнок-стикер">{STICKER_CHIBI_CAT_SVG}</div>
+                <div class="sticker-main" title="Друзья навсегда">{STICKER_FRIENDS_SVG}</div>
+                <div class="sticker-bottom-left" title="Счастливый щенок">{STICKER_GOLDEN_PUP_SVG}</div>
+            </div>
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
-    # 2. Краткое описание сайта
+    # 2. Краткое описание сайта (с анимацией появления при прокрутке)
     st.markdown("""
-    <div class="about-box">
+    <div class="about-box reveal-card">
         <h3>О платформе «Эмпатика»</h3>
         <p>
             Каждый день сотни бездомных кошек и собак ищут дом, а владельцы сталкиваются с вопросами здоровья и правильного питания своих любимцев.
@@ -731,13 +1012,13 @@ if current == PAGES[0]:
     </div>
     """, unsafe_allow_html=True)
 
-    # 3. Описания функций в табличках (карточках) в трёхцветной палитре
+    # 3. Описания функций в табличках (карточках) с анимацией при прокрутке
     st.markdown("### ✨ Основные возможности платформы")
     row1_c1, row1_c2 = st.columns(2, gap="large")
 
     with row1_c1:
         st.markdown("""
-        <div class="feature-table-card" style="border-top: 5px solid #9DB391;">
+        <div class="feature-table-card reveal-card" style="border-top: 5px solid #9DB391;">
             <span class="feature-badge" style="background:#EBF2E7; color:#4E6B41;">Компьютерное зрение • Gemini AI</span>
             <h4>🩺 Анализ симптомов по фото</h4>
             <p>Загрузите снимок проблемной зоны или опишите поведение питомца. Нейросеть оценит визуальные признаки, подскажет уровень срочности визита к ветеринару (🟢 / 🟡 / 🔴) и даст безопасные первичные рекомендации.</p>
@@ -752,7 +1033,7 @@ if current == PAGES[0]:
 
     with row1_c2:
         st.markdown("""
-        <div class="feature-table-card" style="border-top: 5px solid #F69D82;">
+        <div class="feature-table-card reveal-card" style="border-top: 5px solid #F69D82;">
             <span class="feature-badge" style="background:#FDECE6; color:#BD593D;">Генеративный ИИ • Помощь приютам</span>
             <h4>📱 Генератор постов для пристройства</h4>
             <p>Помогает волонтёрам быстро создавать трогательные анкеты для Instagram и соцсетей. ИИ сам подмечает милые детали внешности на фото, подстраивает стиль текста и добавляет хэштеги для поиска хозяев.</p>
@@ -770,7 +1051,7 @@ if current == PAGES[0]:
 
     with row2_c1:
         st.markdown("""
-        <div class="feature-table-card" style="border-top: 5px solid #F2C96B;">
+        <div class="feature-table-card reveal-card" style="border-top: 5px solid #F2C96B;">
             <span class="feature-badge" style="background:#FEF5DC; color:#8F6914;">Machine Learning • Алгоритм KNN</span>
             <h4>🥣 Умный ML-подбор рациона</h4>
             <p>Алгоритм ближайших соседей (K-Nearest Neighbors) анализирует базу из 52 реальных кормов с учётом вида животного, возраста, гипоаллергенности и вашего бюджета, рассчитывая процент совпадения.</p>
@@ -785,7 +1066,7 @@ if current == PAGES[0]:
 
     with row2_c2:
         st.markdown("""
-        <div class="feature-table-card" style="border-top: 5px solid #E5987E;">
+        <div class="feature-table-card reveal-card" style="border-top: 5px solid #E5987E;">
             <span class="feature-badge" style="background:#F4EFE6; color:#5B784E;">Интерактивный квест • Детям 7–11 лет</span>
             <h4>🎮 «Голос хвостатого» — тренажёр эмпатии</h4>
             <p>Обучающая мини-игра, где ИИ отвечает от лица напуганного котёнка или щенка из приюта. Ребёнок учится понимать язык тела животных, уважать их границы и зарабатывает 5 сердечек доверия.</p>
@@ -816,18 +1097,16 @@ if current == PAGES[0]:
         if place_filter == "Все точки (клиники и приюты)" or p["category"] == place_filter
     ]
 
-    # Интерактивная карта точек
     map_df = pd.DataFrame([{"lat": p["lat"], "lon": p["lon"]} for p in filtered_places])
     st.map(map_df, zoom=11, use_container_width=True)
 
-    # Карточки точек в 2 колонки
     p_cols = st.columns(2, gap="medium")
     for idx, place in enumerate(filtered_places):
         badge_cls = "place-type-clinic" if place["category"] == "Ветеринарная клиника" else "place-type-shelter"
         icon = "🏥" if place["category"] == "Ветеринарная клиника" else "🏡"
         with p_cols[idx % 2]:
             st.markdown(f"""
-            <div class="place-card">
+            <div class="place-card reveal-card">
                 <span class="{badge_cls}">{icon} {place['category']}</span>
                 <h4 style="margin: 0.2rem 0 0.5rem 0; color: #2E352B;">{place['name']}</h4>
                 <p style="margin: 0 0 0.35rem 0; color: #3F3D38; font-size: 0.92rem;">📍 <b>Адрес:</b> {place['address']}</p>
@@ -836,6 +1115,44 @@ if current == PAGES[0]:
                 <p style="margin: 0; color: #6B6860; font-size: 0.88rem;">{place['services']}</p>
             </div>
             """, unsafe_allow_html=True)
+
+    # Скрипт плавной анимации карточек при прокрутке страницы
+    components.html("""
+    <script>
+    (function() {
+        const doc = window.parent.document;
+        function setupScrollReveal() {
+            const cards = doc.querySelectorAll('.reveal-card');
+            if (!cards.length) return;
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, idx) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.classList.remove('scroll-hidden');
+                            entry.target.classList.add('scroll-visible');
+                        }, (idx % 4) * 90);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            cards.forEach((card) => {
+                if (!card.classList.contains('scroll-visible')) {
+                    const rect = card.getBoundingClientRect();
+                    if (rect.top > window.parent.innerHeight * 0.92) {
+                        card.classList.add('scroll-hidden');
+                    } else {
+                        card.classList.add('scroll-visible');
+                    }
+                    observer.observe(card);
+                }
+            });
+        }
+        setupScrollReveal();
+        setTimeout(setupScrollReveal, 350);
+    })();
+    </script>
+    """, height=0)
 
 # =====================================================================
 # СТРАНИЦА 1: АНАЛИЗ СИМПТОМОВ ПО ФОТО
