@@ -260,6 +260,7 @@ st.markdown("""
 
     html, body, [class*="css"] {
         font-family: 'Nunito', sans-serif;
+        overflow-x: clip;
     }
 
     [data-testid="stAppViewContainer"], .stApp {
@@ -358,10 +359,6 @@ st.markdown("""
         border-left: 2px dashed rgba(217, 166, 94, 0.5);
         border-radius: 0 25px 25px 0;
     }
-    @media (max-width: 820px) {
-        .split-hero-left { border-radius: 25px 25px 0 0; }
-        .split-hero-right { border-radius: 0 0 25px 25px; border-left: none; border-top: 2px dashed rgba(217, 166, 94, 0.5); }
-    }
 
     .hero-pill {
         display: inline-block;
@@ -386,6 +383,7 @@ st.markdown("""
         display: flex;
         align-items: baseline;
         line-height: 1.1;
+        white-space: nowrap;
     }
     .hero-logo-title .logo-paw {
         width: 0.78em;
@@ -444,8 +442,67 @@ st.markdown("""
     }
     @media (max-width: 1050px) {
         .hanging-cat-sticker {
-            right: -22px;
-            width: 88px;
+            right: -14px;
+            width: 84px;
+        }
+    }
+    @media (max-width: 820px) {
+        .block-container {
+            padding-top: 1.4rem !important;
+            padding-left: 0.85rem !important;
+            padding-right: 0.85rem !important;
+        }
+        .split-hero {
+            border-radius: 22px;
+            margin-bottom: 1.3rem;
+        }
+        .split-hero-left {
+            flex: 1 1 100%;
+            padding: 1.65rem 1.3rem 1.5rem 1.3rem;
+            border-radius: 20px 20px 0 0;
+        }
+        .split-hero-right {
+            flex: 1 1 100%;
+            min-height: 200px;
+            padding: 1rem 1rem 0.7rem 1rem;
+            border-left: none;
+            border-top: 2px dashed rgba(217, 166, 94, 0.5);
+            border-radius: 0 0 20px 20px;
+        }
+        .hero-logo-title {
+            font-size: 2.15rem !important;
+        }
+        .hero-subtitle {
+            font-size: 0.96rem;
+            margin-bottom: 1rem;
+        }
+        .hero-pill {
+            font-size: 0.76rem;
+            padding: 5px 12px;
+        }
+        .banner-duo-sticker {
+            width: 220px;
+        }
+        .hanging-cat-sticker {
+            right: 6px;
+            top: 8px;
+            width: 66px;
+        }
+        .about-box {
+            padding: 1.2rem 1.25rem;
+            margin-bottom: 1.6rem;
+        }
+        .feature-table-card {
+            padding: 1.3rem 1.15rem 1.15rem 1.15rem;
+            margin-top: 34px;
+        }
+        .card-peeker-sticker {
+            top: -48px;
+            right: 12px;
+            width: 84px;
+        }
+        .place-card {
+            padding: 1.05rem 1.15rem;
         }
     }
     .sparkle-badge {
