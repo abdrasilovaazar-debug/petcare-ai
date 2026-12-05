@@ -57,107 +57,154 @@ def add_to_history(module_name, query_summary, result_text):
         "result": result_text
     })
 
-# --- СТИЛИ И ОФОРМЛЕНИЕ ---
+# --- ВЕКТОРНАЯ ЛАПКА ДЛЯ ЛОГОТИПА "Эмп[лапка]тика" ---
+LOGO_PAW_SVG = """<svg class="logo-paw" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="а"><ellipse cx="32" cy="43" rx="14" ry="11" fill="#FCE29C"/><ellipse cx="15" cy="27" rx="5.5" ry="7.5" transform="rotate(-22 15 27)" fill="#FCE29C"/><ellipse cx="26" cy="19" rx="5.5" ry="8" transform="rotate(-8 26 19)" fill="#FCE29C"/><ellipse cx="38" cy="19" rx="5.5" ry="8" transform="rotate(8 38 19)" fill="#FCE29C"/><ellipse cx="49" cy="27" rx="5.5" ry="7.5" transform="rotate(22 49 27)" fill="#FCE29C"/></svg>"""
+
+# --- СТИЛИ, ПАЛИТРА И ДОРОЖКА ИЗ ЛАПОК НА ФОНЕ ---
 st.markdown("""
 <style>
-    /* Скрываем только футер и кнопку деплоя, оставляя кнопку открытия левого меню */
+    @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+    /* Скрываем футер и кнопку деплоя, оставляя кнопку открытия левого меню */
     footer {visibility: hidden !important;}
     [data-testid="stDeployButton"] {display: none !important;}
 
-    .stApp {
-        background-color: #F6FAF9;
+    html, body, [class*="css"] {
+        font-family: 'Nunito', sans-serif;
     }
+
+    /* Фон с пастельным градиентом (нежно-зелёный, коралловый, жёлтый) и дорожкой из лапок при прокрутке */
+    [data-testid="stAppViewContainer"], .stApp {
+        background-color: #FFFDF7;
+        background-image:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='560' viewBox='0 0 1440 560'%3E%3Cg fill='%238FA882' fill-opacity='0.34'%3E%3Cg transform='translate(55, 65) rotate(-16)'%3E%3Cellipse cx='24' cy='32' rx='10' ry='8'/%3E%3Ccircle cx='12' cy='20' r='4.2'/%3E%3Ccircle cx='20' cy='14' r='4.5'/%3E%3Ccircle cx='28' cy='14' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='4.2'/%3E%3C/g%3E%3Cg transform='translate(105, 195) rotate(14)'%3E%3Cellipse cx='24' cy='32' rx='10' ry='8'/%3E%3Ccircle cx='12' cy='20' r='4.2'/%3E%3Ccircle cx='20' cy='14' r='4.5'/%3E%3Ccircle cx='28' cy='14' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='4.2'/%3E%3C/g%3E%3Cg transform='translate(1310, 120) rotate(-14)'%3E%3Cellipse cx='24' cy='32' rx='10' ry='8'/%3E%3Ccircle cx='12' cy='20' r='4.2'/%3E%3Ccircle cx='20' cy='14' r='4.5'/%3E%3Ccircle cx='28' cy='14' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='4.2'/%3E%3C/g%3E%3Cg transform='translate(1355, 390) rotate(16)'%3E%3Cellipse cx='24' cy='32' rx='10' ry='8'/%3E%3Ccircle cx='12' cy='20' r='4.2'/%3E%3Ccircle cx='20' cy='14' r='4.5'/%3E%3Ccircle cx='28' cy='14' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='4.2'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23F28D70' fill-opacity='0.34'%3E%3Cg transform='translate(52, 335) rotate(-15)'%3E%3Cellipse cx='24' cy='32' rx='10' ry='8'/%3E%3Ccircle cx='12' cy='20' r='4.2'/%3E%3Ccircle cx='20' cy='14' r='4.5'/%3E%3Ccircle cx='28' cy='14' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='4.2'/%3E%3C/g%3E%3Cg transform='translate(102, 465) rotate(15)'%3E%3Cellipse cx='24' cy='32' rx='10' ry='8'/%3E%3Ccircle cx='12' cy='20' r='4.2'/%3E%3Ccircle cx='20' cy='14' r='4.5'/%3E%3Ccircle cx='28' cy='14' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='4.2'/%3E%3C/g%3E%3Cg transform='translate(1355, 255) rotate(14)'%3E%3Cellipse cx='24' cy='32' rx='10' ry='8'/%3E%3Ccircle cx='12' cy='20' r='4.2'/%3E%3Ccircle cx='20' cy='14' r='4.5'/%3E%3Ccircle cx='28' cy='14' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='4.2'/%3E%3C/g%3E%3Cg transform='translate(1308, 515) rotate(-14)'%3E%3Cellipse cx='24' cy='32' rx='10' ry='8'/%3E%3Ccircle cx='12' cy='20' r='4.2'/%3E%3Ccircle cx='20' cy='14' r='4.5'/%3E%3Ccircle cx='28' cy='14' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='4.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+            linear-gradient(135deg, rgba(157, 179, 145, 0.22) 0%, rgba(246, 157, 130, 0.18) 50%, rgba(252, 226, 156, 0.28) 100%);
+        background-repeat: repeat-y, no-repeat;
+        background-position: center top, center top;
+        background-size: 1440px 560px, cover;
+        background-attachment: local, fixed;
+    }
+
+    [data-testid="stHeader"] {
+        background: transparent !important;
+    }
+
     .block-container {
         padding-top: 2.5rem !important;
         padding-bottom: 3.5rem !important;
-        max-width: 1180px;
+        max-width: 1140px;
     }
 
-    /* Оформление левой выдвижной панели */
+    /* Оформление левой выдвижной панели в палитре проекта */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #FFFFFF 0%, #EDF7F5 100%);
-        border-right: 1px solid #D5EAE6;
+        background: linear-gradient(180deg, #F4F7F1 0%, #FFF4EF 52%, #FFFBE8 100%);
+        border-right: 1px solid #E5DEC9;
     }
     .sidebar-brand {
-        background: linear-gradient(135deg, #0D9488 0%, #EA580C 100%);
-        padding: 1.1rem 1.2rem;
-        border-radius: 14px;
+        background: linear-gradient(125deg, #7D9970 0%, #E8866A 58%, #E5B95C 100%);
+        padding: 1.15rem 1.2rem;
+        border-radius: 16px;
         color: white;
         margin-bottom: 1rem;
-        box-shadow: 0 6px 16px rgba(13, 148, 136, 0.2);
+        box-shadow: 0 8px 20px rgba(232, 134, 106, 0.22);
     }
-    .sidebar-brand h3 {
-        color: white !important;
-        margin: 0;
-        font-size: 1.35rem;
+    .sidebar-brand-title {
+        font-family: 'Comfortaa', cursive, sans-serif;
+        font-weight: 700;
+        font-size: 1.45rem;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        letter-spacing: 0.3px;
+    }
+    .sidebar-brand-title .logo-paw {
+        width: 0.85em;
+        height: 0.85em;
+        margin: 0 1px;
+        filter: drop-shadow(0 1px 3px rgba(0,0,0,0.18));
     }
     .sidebar-brand p {
-        color: rgba(255,255,255,0.9);
-        margin: 4px 0 0 0;
-        font-size: 0.82rem;
+        color: rgba(255,255,255,0.95);
+        margin: 5px 0 0 0;
+        font-size: 0.83rem;
     }
 
-    /* Сочный Hero-баннер с фоновой картинкой кошек и собак */
+    /* Сочный Hero-баннер с фоновой картинкой кошек и собак и новым шрифтом */
     .hero-banner {
         position: relative;
         background-image:
-            linear-gradient(115deg, rgba(13, 110, 99, 0.88) 0%, rgba(17, 94, 89, 0.78) 52%, rgba(234, 88, 12, 0.80) 100%),
+            linear-gradient(115deg, rgba(114, 143, 100, 0.88) 0%, rgba(234, 132, 102, 0.84) 54%, rgba(238, 193, 94, 0.86) 100%),
             url("https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1400&q=85");
         background-size: cover;
         background-position: center 38%;
         padding: 3.4rem 2.8rem;
-        border-radius: 24px;
+        border-radius: 26px;
         color: #FFFFFF;
         margin-bottom: 1.6rem;
-        box-shadow: 0 18px 38px rgba(13, 110, 99, 0.22);
+        box-shadow: 0 18px 38px rgba(143, 168, 130, 0.28);
+        border: 2px solid rgba(255, 255, 255, 0.45);
         overflow: hidden;
     }
     .hero-pill {
         display: inline-block;
-        background: rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.24);
         backdrop-filter: blur(6px);
-        border: 1px solid rgba(255, 255, 255, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.45);
         padding: 6px 16px;
         border-radius: 999px;
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 0.86rem;
+        font-weight: 700;
         letter-spacing: 0.3px;
         margin-bottom: 1rem;
     }
-    .hero-banner h1 {
+    .hero-logo-title {
+        font-family: 'Comfortaa', cursive, sans-serif !important;
         color: #FFFFFF !important;
-        font-size: 3.1rem !important;
-        font-weight: 800 !important;
-        margin: 0 0 0.6rem 0 !important;
-        text-shadow: 0 3px 14px rgba(0, 0, 0, 0.28);
-        letter-spacing: -0.5px;
+        font-size: 3.5rem !important;
+        font-weight: 700 !important;
+        margin: 0 0 0.65rem 0 !important;
+        text-shadow: 0 4px 16px rgba(68, 52, 38, 0.28);
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: baseline;
+        line-height: 1.1;
+    }
+    .hero-logo-title .logo-paw {
+        width: 0.78em;
+        height: 0.78em;
+        margin: 0 2px;
+        transform: translateY(0.06em);
+        filter: drop-shadow(0 3px 8px rgba(68, 52, 38, 0.25));
     }
     .hero-subtitle {
-        color: rgba(255, 255, 255, 0.96);
-        font-size: 1.18rem;
+        color: rgba(255, 255, 255, 0.98);
+        font-size: 1.16rem;
         max-width: 720px;
         line-height: 1.55;
         margin: 0;
-        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
+        text-shadow: 0 1px 8px rgba(68, 52, 38, 0.22);
     }
 
     /* Блок краткого описания под баннером */
     .about-box {
-        background: #FFFFFF;
-        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(6px);
+        border-radius: 20px;
         padding: 1.6rem 2rem;
-        border: 1px solid #E2ECEA;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        border: 1.5px solid #DCE6D5;
+        border-left: 6px solid #9DB391;
+        box-shadow: 0 6px 20px rgba(114, 143, 100, 0.08);
         margin-bottom: 1.8rem;
     }
     .about-box h3 {
-        color: #0F766E;
+        font-family: 'Comfortaa', cursive, sans-serif;
+        color: #5B784E;
         margin-top: 0;
-        margin-bottom: 0.5rem;
-        font-size: 1.3rem;
+        margin-bottom: 0.55rem;
+        font-size: 1.28rem;
     }
     .about-box p {
-        color: #334155;
+        color: #3B3A36;
         font-size: 1.02rem;
         line-height: 1.65;
         margin: 0;
@@ -165,130 +212,138 @@ st.markdown("""
 
     /* Карточки-таблички с описанием функций */
     .feature-table-card {
-        background: #FFFFFF;
-        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 20px;
         padding: 1.5rem 1.6rem;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        border: 1px solid #EAE4D7;
+        box-shadow: 0 8px 22px rgba(120, 105, 85, 0.06);
         height: 100%;
         margin-bottom: 0.6rem;
     }
     .feature-badge {
         display: inline-block;
-        padding: 4px 11px;
+        padding: 4px 12px;
         border-radius: 10px;
-        font-size: 0.78rem;
+        font-size: 0.79rem;
         font-weight: 700;
-        margin-bottom: 0.7rem;
+        margin-bottom: 0.75rem;
     }
     .feature-table-card h4 {
-        color: #0F172A;
+        font-family: 'Comfortaa', cursive, sans-serif;
+        color: #2E352B;
         margin: 0 0 0.6rem 0;
-        font-size: 1.18rem;
+        font-size: 1.12rem;
     }
     .feature-table-card p {
-        color: #475569;
+        color: #4D4B45;
         font-size: 0.94rem;
         line-height: 1.55;
-        margin: 0 0 0.8rem 0;
+        margin: 0 0 0.85rem 0;
     }
     .feature-specs {
-        background: #F8FAFC;
-        border-radius: 10px;
-        padding: 0.65rem 0.85rem;
+        background: #FAF8F2;
+        border-radius: 12px;
+        padding: 0.7rem 0.9rem;
         font-size: 0.84rem;
-        color: #334155;
-        border: 1px solid #EDF2F7;
+        color: #3F3D38;
+        border: 1px solid #EFE9D8;
     }
 
     /* Карточки ветклиник и приютов */
     .place-card {
-        background: #FFFFFF;
-        border-radius: 16px;
-        padding: 1.3rem 1.5rem;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 18px;
+        padding: 1.35rem 1.55rem;
+        border: 1px solid #EAE4D7;
+        box-shadow: 0 6px 16px rgba(120, 105, 85, 0.05);
         margin-bottom: 1rem;
     }
     .place-type-clinic {
         display: inline-block;
-        background: #E0F2FE;
-        color: #0369A1;
-        font-size: 0.78rem;
+        background: #EBF2E7;
+        color: #4E6B41;
+        font-size: 0.79rem;
         font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 8px;
+        padding: 4px 11px;
+        border-radius: 9px;
         margin-bottom: 0.45rem;
     }
     .place-type-shelter {
         display: inline-block;
-        background: #FFEDD5;
-        color: #C2410C;
-        font-size: 0.78rem;
+        background: #FDECE6;
+        color: #BD593D;
+        font-size: 0.79rem;
         font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 8px;
+        padding: 4px 11px;
+        border-radius: 9px;
         margin-bottom: 0.45rem;
     }
 
     /* Кнопки и внутренние элементы модулей */
     .stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+        background: linear-gradient(135deg, #EC8B6E 0%, #D97154 100%);
         color: white;
-        border-radius: 11px;
+        border-radius: 12px;
         padding: 0.58rem 1.3rem;
-        font-weight: 600;
+        font-weight: 700;
         border: none;
-        box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+        box-shadow: 0 5px 14px rgba(217, 113, 84, 0.25);
+    }
+    .stButton > button[kind="secondary"] {
+        background-color: rgba(255, 255, 255, 0.92);
+        border: 1.5px solid #CBD8C3;
+        color: #4A633F;
+        border-radius: 12px;
+        font-weight: 700;
     }
     .empty-state {
         text-align: center;
         padding: 2.5rem 1rem;
-        color: #64748B;
+        color: #6B6860;
     }
     .empty-state-icon {
         font-size: 2.5rem;
         margin-bottom: 0.6rem;
     }
     .food-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 5px solid #0D9488;
-        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid #EAE4D7;
+        border-left: 6px solid #9DB391;
+        border-radius: 14px;
         padding: 1.1rem 1.3rem;
         margin-bottom: 0.9rem;
     }
     .food-tag {
         display: inline-block;
-        background: #CCFBF1;
-        color: #0F766E;
-        font-size: 0.78rem;
-        font-weight: 600;
+        background: #FEF5DC;
+        color: #8F6914;
+        font-size: 0.79rem;
+        font-weight: 700;
         padding: 3px 10px;
         border-radius: 12px;
         margin-right: 6px;
     }
     .trust-banner {
-        background: #F0FDF9;
-        border: 1px solid #99F6E4;
-        border-radius: 14px;
+        background: linear-gradient(135deg, #F2F7EF 0%, #FFF7E2 100%);
+        border: 1.5px solid #D3E0CB;
+        border-radius: 16px;
         padding: 1rem 1.3rem;
         margin-bottom: 1rem;
     }
     .pet-speech {
-        background: #FFFBEB;
-        border: 1px solid #FDE68A;
-        border-left: 5px solid #F59E0B;
-        border-radius: 12px;
+        background: #FFF9E6;
+        border: 1px solid #F7DF9B;
+        border-left: 5px solid #F69D82;
+        border-radius: 14px;
         padding: 1.1rem 1.3rem;
         margin-top: 0.8rem;
-        color: #1E293B;
+        color: #2E2D29;
         line-height: 1.55;
     }
     .diploma-card {
-        background: linear-gradient(135deg, #FEF3C7 0%, #ECFDF5 100%);
-        border: 2px solid #0D9488;
-        border-radius: 16px;
+        background: linear-gradient(135deg, #FCE29C 0%, #FDECE6 52%, #EBF2E7 100%);
+        border: 2px solid #9DB391;
+        border-radius: 18px;
         padding: 1.8rem;
         text-align: center;
         margin-top: 0.5rem;
@@ -627,9 +682,9 @@ def generate_pet_reaction(pet_title, situation, action_text, fixed_delta=None, f
 
 # --- ЛЕВОЕ ВЫДВИЖНОЕ ОКНО (БОКОВОЕ МЕНЮ ФУНКЦИЙ) ---
 with st.sidebar:
-    st.markdown("""
+    st.markdown(f"""
     <div class="sidebar-brand">
-        <h3>🐾 Эмпатика</h3>
+        <div class="sidebar-brand-title">Эмп{LOGO_PAW_SVG}тика</div>
         <p>Инструменты ИИ и заботы</p>
     </div>
     """, unsafe_allow_html=True)
@@ -655,11 +710,11 @@ current = st.session_state.active_page
 # СТРАНИЦА 0: ГЛАВНАЯ (СОЧНЫЙ БАННЕР + КАРТОЧКИ ФУНКЦИЙ + КЛИНИКИ И ПРИЮТЫ)
 # =====================================================================
 if current == PAGES[0]:
-    # 1. Сочный баннер с кошками и собаками на фоне
-    st.markdown("""
+    # 1. Сочный баннер с кошками и собаками на фоне и логотипом "Эмп[лапка]тика"
+    st.markdown(f"""
     <div class="hero-banner">
         <div class="hero-pill">🐾 AI-платформа заботы о животных • Компьютерное зрение + ML</div>
-        <h1>Эмпатика</h1>
+        <h1 class="hero-logo-title">Эмп{LOGO_PAW_SVG}тика</h1>
         <p class="hero-subtitle">Умный цифровой помощник для владельцев питомцев, волонтёров приютов и детей: от первичного осмотра по фото до поиска любящего дома.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -670,20 +725,20 @@ if current == PAGES[0]:
         <h3>О платформе «Эмпатика»</h3>
         <p>
             Каждый день сотни бездомных кошек и собак ищут дом, а владельцы сталкиваются с вопросами здоровья и правильного питания своих любимцев.
-            <b>«Эмпатика»</b> объединяет мультимодальный искусственный интеллект и алгоритмы машинного обучения в одном удобном сервисе: помогает вовремя заметить тревожные симптомы по фотографии, оформлять тёплые анкеты для пристройства животных из приютов, подбирать сбалансированный корм под бюджет и воспитывать в детях доброту через интерактивный диалог с питомцем.
+            <b>«Эмпатика»</b> объединяет мультимодальный искусственный интеллект и алгоритмы машинного обучения в одном тёплом сервисе: помогает вовремя заметить тревожные симптомы по фотографии, оформлять душевные анкеты для пристройства животных из приютов, подбирать сбалансированный корм под бюджет и воспитывать в детях доброту через интерактивный диалог с питомцем.
             <i>Откройте нужное окно инструментов в меню слева или выберите функцию ниже.</i>
         </p>
     </div>
     """, unsafe_allow_html=True)
 
-    # 3. Описания функций в табличках (карточках)
+    # 3. Описания функций в табличках (карточках) в трёхцветной палитре
     st.markdown("### ✨ Основные возможности платформы")
     row1_c1, row1_c2 = st.columns(2, gap="large")
 
     with row1_c1:
         st.markdown("""
-        <div class="feature-table-card">
-            <span class="feature-badge" style="background:#CCFBF1; color:#0F766E;">Компьютерное зрение • Gemini AI</span>
+        <div class="feature-table-card" style="border-top: 5px solid #9DB391;">
+            <span class="feature-badge" style="background:#EBF2E7; color:#4E6B41;">Компьютерное зрение • Gemini AI</span>
             <h4>🩺 Анализ симптомов по фото</h4>
             <p>Загрузите снимок проблемной зоны или опишите поведение питомца. Нейросеть оценит визуальные признаки, подскажет уровень срочности визита к ветеринару (🟢 / 🟡 / 🔴) и даст безопасные первичные рекомендации.</p>
             <div class="feature-specs">
@@ -697,8 +752,8 @@ if current == PAGES[0]:
 
     with row1_c2:
         st.markdown("""
-        <div class="feature-table-card">
-            <span class="feature-badge" style="background:#FFEDD5; color:#C2410C;">Генеративный ИИ • Помощь приютам</span>
+        <div class="feature-table-card" style="border-top: 5px solid #F69D82;">
+            <span class="feature-badge" style="background:#FDECE6; color:#BD593D;">Генеративный ИИ • Помощь приютам</span>
             <h4>📱 Генератор постов для пристройства</h4>
             <p>Помогает волонтёрам быстро создавать трогательные анкеты для Instagram и соцсетей. ИИ сам подмечает милые детали внешности на фото, подстраивает стиль текста и добавляет хэштеги для поиска хозяев.</p>
             <div class="feature-specs">
@@ -715,8 +770,8 @@ if current == PAGES[0]:
 
     with row2_c1:
         st.markdown("""
-        <div class="feature-table-card">
-            <span class="feature-badge" style="background:#E0F2FE; color:#0369A1;">Machine Learning • Алгоритм KNN</span>
+        <div class="feature-table-card" style="border-top: 5px solid #F2C96B;">
+            <span class="feature-badge" style="background:#FEF5DC; color:#8F6914;">Machine Learning • Алгоритм KNN</span>
             <h4>🥣 Умный ML-подбор рациона</h4>
             <p>Алгоритм ближайших соседей (K-Nearest Neighbors) анализирует базу из 52 реальных кормов с учётом вида животного, возраста, гипоаллергенности и вашего бюджета, рассчитывая процент совпадения.</p>
             <div class="feature-specs">
@@ -730,8 +785,8 @@ if current == PAGES[0]:
 
     with row2_c2:
         st.markdown("""
-        <div class="feature-table-card">
-            <span class="feature-badge" style="background:#FEF3C7; color:#B45309;">Интерактивный квест • Детям 7–11 лет</span>
+        <div class="feature-table-card" style="border-top: 5px solid #E5987E;">
+            <span class="feature-badge" style="background:#F4EFE6; color:#5B784E;">Интерактивный квест • Детям 7–11 лет</span>
             <h4>🎮 «Голос хвостатого» — тренажёр эмпатии</h4>
             <p>Обучающая мини-игра, где ИИ отвечает от лица напуганного котёнка или щенка из приюта. Ребёнок учится понимать язык тела животных, уважать их границы и зарабатывает 5 сердечек доверия.</p>
             <div class="feature-specs">
@@ -774,11 +829,11 @@ if current == PAGES[0]:
             st.markdown(f"""
             <div class="place-card">
                 <span class="{badge_cls}">{icon} {place['category']}</span>
-                <h4 style="margin: 0.2rem 0 0.5rem 0; color: #0F172A;">{place['name']}</h4>
-                <p style="margin: 0 0 0.35rem 0; color: #334155; font-size: 0.92rem;">📍 <b>Адрес:</b> {place['address']}</p>
-                <p style="margin: 0 0 0.35rem 0; color: #334155; font-size: 0.92rem;">🕒 <b>Режим работы:</b> {place['hours']}</p>
-                <p style="margin: 0 0 0.5rem 0; color: #0F766E; font-size: 0.92rem;">📞 <b>Телефон:</b> {place['phone']}</p>
-                <p style="margin: 0; color: #64748B; font-size: 0.88rem;">{place['services']}</p>
+                <h4 style="margin: 0.2rem 0 0.5rem 0; color: #2E352B;">{place['name']}</h4>
+                <p style="margin: 0 0 0.35rem 0; color: #3F3D38; font-size: 0.92rem;">📍 <b>Адрес:</b> {place['address']}</p>
+                <p style="margin: 0 0 0.35rem 0; color: #3F3D38; font-size: 0.92rem;">🕒 <b>Режим работы:</b> {place['hours']}</p>
+                <p style="margin: 0 0 0.5rem 0; color: #5B784E; font-size: 0.92rem;">📞 <b>Телефон:</b> {place['phone']}</p>
+                <p style="margin: 0; color: #6B6860; font-size: 0.88rem;">{place['services']}</p>
             </div>
             """, unsafe_allow_html=True)
 
@@ -932,14 +987,14 @@ elif current == PAGES[3]:
             st.markdown(f"""
             <div class="food-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-size: 1.15rem; font-weight: 700; color: #1E293B;">{row['Название']}</span>
-                    <span style="font-size: 1.1rem; font-weight: 700; color: #0F766E;">{row['Цена_тг']:,} ₸</span>
+                    <span style="font-size: 1.15rem; font-weight: 700; color: #2E352B;">{row['Название']}</span>
+                    <span style="font-size: 1.1rem; font-weight: 700; color: #BD593D;">{row['Цена_тг']:,} ₸</span>
                 </div>
                 <div style="margin-bottom: 8px;">
                     <span class="food-tag">Точность совпадения: {match_score}%</span>
                     <span class="food-tag">{hypo_tag}</span>
                 </div>
-                <p style="margin: 0; color: #475569; font-size: 0.95rem;">{row['Описание']}</p>
+                <p style="margin: 0; color: #4D4B45; font-size: 0.95rem;">{row['Описание']}</p>
             </div>
             """, unsafe_allow_html=True)
 
@@ -962,9 +1017,9 @@ elif current == PAGES[4]:
     with top_g1:
         st.markdown(f"""
         <div class="trust-banner">
-            <div style="font-size: 0.85rem; color: #0F766E; font-weight: 600;">ШКАЛА ДОВЕРИЯ ПИТОМЦА</div>
-            <div style="font-size: 1.7rem; letter-spacing: 3px; margin: 4px 0;">{hearts_visual} <span style="font-size: 1rem; color: #1E293B; font-weight: 700;">({hearts} из 5)</span></div>
-            <div style="font-size: 0.88rem; color: #475569;">Помоги питомцу из приюта почувствовать себя в безопасности, чтобы набрать 5 сердечек!</div>
+            <div style="font-size: 0.85rem; color: #5B784E; font-weight: 700;">ШКАЛА ДОВЕРИЯ ПИТОМЦА</div>
+            <div style="font-size: 1.7rem; letter-spacing: 3px; margin: 4px 0;">{hearts_visual} <span style="font-size: 1rem; color: #2E352B; font-weight: 700;">({hearts} из 5)</span></div>
+            <div style="font-size: 0.88rem; color: #4D4B45;">Помоги питомцу из приюта почувствовать себя в безопасности, чтобы набрать 5 сердечек!</div>
         </div>
         """, unsafe_allow_html=True)
     with top_g2:
@@ -1004,9 +1059,9 @@ elif current == PAGES[4]:
                 )
                 st.markdown(f"""
                 <div class="diploma-card">
-                    <h3 style="color: #0F766E; margin-top: 0;">{badge_title}</h3>
+                    <h3 style="color: #4E6B41; margin-top: 0;">{badge_title}</h3>
                     <div style="font-size: 1.6rem; margin: 0.5rem 0;">{hearts_visual}</div>
-                    <p style="color: #334155; font-size: 0.98rem;">{badge_desc}</p>
+                    <p style="color: #3F3D38; font-size: 0.98rem;">{badge_desc}</p>
                 </div>
                 """, unsafe_allow_html=True)
                 st.write("")
