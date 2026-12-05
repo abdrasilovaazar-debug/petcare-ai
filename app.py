@@ -2,6 +2,7 @@ import streamlit as st
 import requests
 import base64
 import io
+import re
 from datetime import datetime, timezone, timedelta
 from PIL import Image
 import pandas as pd
@@ -15,8 +16,21 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
+# Инициализация состояния сессии (история + мини-игра)
 if "history" not in st.session_state:
     st.session_state.history = []
+if "game_pet" not in st.session_state:
+    st.session_state.game_pet = "kitten"
+if "game_hearts" not in st.session_state:
+    st.session_state.game_hearts = 2
+if "game_step" not in st.session_state:
+    st.session_state.game_step = 0
+if "game_last_reply" not in st.session_state:
+    st.session_state.game_last_reply = ""
+if "game_last_delta" not in st.session_state:
+    st.session_state.game_last_delta = 0
+if "game_celebrated" not in st.session_state:
+    st.session_state.game_celebrated = False
 
 def add_to_history(module_name, query_summary, result_text):
     kz_time = datetime.now(timezone(timedelta(hours=5))).strftime("%H:%M")
@@ -79,7 +93,7 @@ st.markdown("""
     }
     .stTabs [data-baseweb="tab"] {
         border-radius: 10px;
-        padding: 10px 16px;
+        padding: 10px 14px;
         font-weight: 600;
     }
     .stTabs [aria-selected="true"] {
@@ -112,6 +126,31 @@ st.markdown("""
         padding: 3px 10px;
         border-radius: 12px;
         margin-right: 6px;
+    }
+    .trust-banner {
+        background: #F0FDF9;
+        border: 1px solid #CCFBF1;
+        border-radius: 14px;
+        padding: 1rem 1.3rem;
+        margin-bottom: 1rem;
+    }
+    .pet-speech {
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+        border-left: 5px solid #F59E0B;
+        border-radius: 12px;
+        padding: 1.1rem 1.3rem;
+        margin-top: 0.8rem;
+        color: #1E293B;
+        line-height: 1.55;
+    }
+    .diploma-card {
+        background: linear-gradient(135deg, #FEF3C7 0%, #ECFDF5 100%);
+        border: 2px solid #2A7B6F;
+        border-radius: 16px;
+        padding: 1.8rem;
+        text-align: center;
+        margin-top: 0.5rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -190,19 +229,155 @@ def load_food_data():
             {"Название": "Monge Cat Hypoallergenic", "Вид": "Кошка", "Возраст_код": 1, "Гипоаллергенный": 1, "Цена_тг": 16000, "Описание": "Диетический корм при пищевой непереносимости."}
         ])
 
+# Сценарии для детской игры "Голос хвостатого"
+PET_PROFILES = {
+    "kitten": {
+        "title": "🐱 Котёнок Пушок (3 месяца)",
+        "bio": "Пушок только вчера приехал из приюта. Всё вокруг кажется ему огромным и незнакомым, поэтому он прижимает ушки и прячется.",
+        "scenes": [
+            {
+                "situation": "Пушок забился в дальний угол под стулом, прижал ушки и настороженно смотрит на тебя большими глазами.",
+                "options": [
+                    ("🪑 Тихо сесть на пол неподалёку и спокойно поговорить ласковым голосом", 1, "Мяу... Когда ты сел на пол и не стал нависать сверху, я понял, что ты не охотник! Твой тихий голос очень успокаивает — я даже вытянул лапку."),
+                    ("🧸 Положить рядом мягкую игрушку и отойти на пару шагов", 0, "Я понюхал игрушку, когда ты отошёл. Пока немного страшно выходить, но спасибо, что не пугаешь меня!"),
+                    ("🤗 Сразу вытащить его из-под стула и крепко обнять", -1, "Мяу-мяу! Мне стало очень страшно, когда меня схватили без спроса! Когда коты прижимают уши, им нужно время привыкнуть.")
+                ]
+            },
+            {
+                "situation": "Пришло время обеда. Ты поставил миску с кормом, но Пушок замер и смотрит то на еду, то на тебя.",
+                "options": [
+                    ("🚶 Отойти в сторону, чтобы малыш спокойно поел без контроля", 1, "Мур-р-р! Какой вкусный обед! Когда никто не стоит над душой, я могу спокойно поесть и не бояться, что еду отберут."),
+                    ("👀 Стоять прямо над миской и гладить его по спинке, пока он ест", -1, "Я напрягся и перестал есть... В приюте мне приходилось защищать свою миску, поэтому во время еды мне важно чувствовать себя в безопасности."),
+                    ("💧 Поставить рядом ещё и мисочку со свежей водой", 1, "Спасибо за заботу! Чистая водичка рядом с кормом — это именно то, что нужно каждому котику.")
+                ]
+            },
+            {
+                "situation": "За окном неожиданно прогремел гром! Пушок вздрогнул и распушил хвост.",
+                "options": [
+                    ("📦 Сделать уютный домик-укрытие из пледа или коробки, где можно спрятаться", 1, "Ура, безопасная норка! Внутри тёплого домика гром кажется совсем не страшным. Я чувствую, что ты меня защищаешь!"),
+                    ("👏 Хлопнуть в ладоши и громко сказать: «Не бойся, это просто дождь!»", -1, "Ой! Громкий хлопок напугал меня ещё сильнее грозы! У котиков очень чуткий слух, резкие звуки для нас как гром."),
+                    ("🎵 Включить тихую спокойную музыку и спокойно почитать рядом", 0, "Ровный тихий звук помогает не прислушиваться к грозе. Я потихоньку опускаю шерсть на спине.")
+                ]
+            },
+            {
+                "situation": "Пушок сам вышел на середину комнаты и с любопытством пошевелил усами.",
+                "options": [
+                    ("🪶 Поводить по полу ленточкой-дразнилкой на расстоянии", 1, "Прыг-скок! Как весело охотиться за ленточкой! Я совсем забыл, что боялся, и теперь с радостью играю с тобой!"),
+                    ("🖐️ Подразнить его рукой, чтобы он поцарапал пальцы", -1, "Ай, я случайно выпустил коготки! Руки нужны для ласки, а не для охоты — иначе я подумаю, что с пальцами можно драться."),
+                    ("🤚 Медленно протянуть тыльную сторону ладони, чтобы он сам её понюхал", 1, "Фыр-фыр... Твоя рука пахнет добротой! Я потёрся об неё щёчкой — теперь мы настоящие друзья!")
+                ]
+            },
+            {
+                "situation": "Наступил вечер. Пушок зевнул и начал искать место для сна.",
+                "options": [
+                    ("🛏️ Постелить мягкую лежанку в тихом тёплом уголке", 1, "Мур-мур-мур... Самая мягкая кроватка на свете! Я свернулся клубочком и засыпаю с полным доверием к тебе."),
+                    ("📱 Включить яркий экран телефона прямо перед его мордочкой для фото со вспышкой", -1, "Ой, вспышка ослепила глазки! Перед сном животным нужна тишина и полумрак, чтобы отдохнуть."),
+                    ("🤫 Пожелать спокойной ночи шёпотом и выключить яркий свет", 1, "Спасибо, что бережёшь мой сон! Завтра утром я обязательно приду тебя будить весёлым мурчанием.")
+                ]
+            }
+        ]
+    },
+    "puppy": {
+        "title": "🐶 Щенок Рекс (4 месяца)",
+        "bio": "Рекс жил на улице, прежде чем попал в приют. Он очень хочет дружить, но пока осторожничает и боится резких взмахов руками.",
+        "scenes": [
+            {
+                "situation": "Рекс сидит у двери, поджал хвостик и внимательно следит за каждым твоим движением.",
+                "options": [
+                    ("🧎 Присесть боком на корточки и спокойно протянуть лакомство на открытой ладони", 1, "Гав-тяф! Когда ты присел и повернулся боком, я понял, что ты не собираешься меня ругать. Угощение очень вкусное, мой хвостик уже начал вилять!"),
+                    ("🏃 Быстро подбежать к нему с криком «Привет, малыш!»", -1, "У-у-у... На улице, когда ко мне бежали и кричали, приходилось убегать. Я прижался к полу от испуга."),
+                    ("🗣️ Спокойно назвать его по имени ласковым голосом и подождать", 0, "Мне нравится, как мягко звучит моё имя. Я перестал дрожать и сделал полшага вперёд.")
+                ]
+            },
+            {
+                "situation": "Рекс нашёл старый резиновый мячик и прижал его лапами, тихонько порыкивая.",
+                "options": [
+                    ("🦴 Предложить ему взамен вкусняшку или вторую игрушку, не отбирая мяч силой", 1, "Гав! Оказывается, ты не забираешь мои сокровища, а делишься ещё лучшими! Теперь я с радостью принесу тебе мячик сам."),
+                    ("✊ Резко выхватить мяч у него из-под лап", -1, "Р-р-р... Я испугался, что у меня отбирают единственную игрушку. Собакам важно учиться меняться без страха."),
+                    ("😊 Похвалить его спокойным голосом и сесть рядом", 0, "Я понял, что ты не претендуешь на мой мячик, и расслабил лапы.")
+                ]
+            },
+            {
+                "situation": "Во дворе залаяла большая собака, и Рекс настороженно замер у окна.",
+                "options": [
+                    ("🐕 Спокойным голосом сказать «Всё хорошо, я рядом» и отвлечь новой командой", 1, "Твой уверенный голос сразу показал мне, что мы в безопасности! Я переключился на тебя и с радостью выполнил команду «Сидеть!»."),
+                    ("😠 Начать громко кричать на Рекса, чтобы он не скулил", -1, "Когда человек кричит, я думаю, что он тоже лает от опасности! Мне стало ещё тревожнее."),
+                    ("🪟 Закрыть штору и погладить его по грудке, а не по макушке", 1, "Поглаживание по грудке — это так приятно! Когда руку не заносят сверху над головой, я чувствую себя уверенно.")
+                ]
+            },
+            {
+                "situation": "Вы собираетесь на первую прогулку. Пора надевать шлейку и поводок.",
+                "options": [
+                    ("🦮 Дать обнюхать шлейку, похвалить и аккуратно застегнуть без спешки", 1, "Ура, гулять! Я даже не испугался застёжки, потому что ты всё делал спокойно и хвалил меня!"),
+                    ("⚡ Быстро накинуть поводок сверху и потянуть за ошейник к двери", -1, "Ой, шее неприятно, когда резко тянут! На прогулку хочется идти с радостью, а не на натянутом поводке."),
+                    ("🍖 Дать маленький кусочек корма сразу после того, как застегнул шлейку", 1, "Шлейка = вкусняшка и прогулка! Теперь я сам буду подставлять спинку перед выходом на улицу!")
+                ]
+            },
+            {
+                "situation": "После прогулки Рекс устал, но ещё немного возбуждён от новых впечатлений.",
+                "options": [
+                    ("🥣 Проверить миску с водой и показать ему его тёплый коврик для отдыха", 1, "Гав-мур! После прогулки попить водички и лечь на свой коврик — настоящее счастье. Ты самый лучший друг!"),
+                    ("🤸 Продолжать активно тормошить его и бегать по комнате", -1, "Я уже очень устал и перевозбудился... Щенкам, как и малышам, нужен тихий час после прогулки."),
+                    ("🤍 Тихо посидеть рядом, пока он укладывается спать", 1, "Я положил голову на лапы и закрываю глазки. Теперь я точно знаю: дома меня любят и понимают!")
+                ]
+            }
+        ]
+    }
+}
+
+def reset_game(pet_key):
+    st.session_state.game_pet = pet_key
+    st.session_state.game_hearts = 2
+    st.session_state.game_step = 0
+    st.session_state.game_last_reply = ""
+    st.session_state.game_last_delta = 0
+    st.session_state.game_celebrated = False
+
+def generate_pet_reaction(pet_title, situation, action_text, fixed_delta=None, fallback_reply=""):
+    if fixed_delta is not None:
+        prompt = (
+            f"Ты играешь роль питомца ({pet_title}) в детской обучающей игре про эмпатию к животным (возраст ребёнка 7–11 лет). "
+            f"Ситуация: {situation}. Действие ребёнка: {action_text}. "
+            f"Изменение доверия: {fixed_delta:+d}. "
+            "Ответь от первого лица глазами питомца (3–4 коротких, добрых и понятных ребёнку предложения). "
+            "Объясни, что ты почувствовал (почему обрадовался или почему испугался) и как язык тела животных это показывает. Без нравоучений."
+        )
+    else:
+        prompt = (
+            f"Ты играешь роль питомца ({pet_title}) в детской обучающей игре про эмпатию к животным (возраст ребёнка 7–11 лет). "
+            f"Ситуация: {situation}. Ребёнок предложил свой вариант действия: «{action_text}». "
+            "Оцени, насколько бережным, спокойным и безопасным для животного было это действие. "
+            "В самом начале ответа напиши строго один тег: [+1] если действие доброе и бережное, [0] если нейтральное, или [-1] если оно может напугать или навредить питомцу. "
+            "После тега ответь от первого лица глазами питомца (3–4 коротких, тёплых предложения), объяснив свои чувства."
+        )
+
+    try:
+        raw = ask_gemini(prompt)
+        if fixed_delta is None:
+            match = re.search(r"\[([+-]?[01])\]", raw)
+            delta = int(match.group(1)) if match else 1
+            clean_text = re.sub(r"\[[+-]?[01]\]", "", raw).strip()
+            return delta, clean_text
+        return fixed_delta, raw.strip()
+    except Exception:
+        if fixed_delta is not None and fallback_reply:
+            return fixed_delta, fallback_reply
+        return 1, "Спасибо, что стараешься понять меня и заботишься обо мне! Когда рядом добрый человек, мне становится намного спокойнее."
+
 st.markdown("""
 <div class="hero-card">
     <div class="hero-badge">AI-платформа • Компьютерное зрение + Machine Learning</div>
     <h1>🐾 Эмпатика</h1>
-    <p>Интеллектуальный помощник для волонтёров приютов и владельцев питомцев: первичный осмотр по фото, создание анкет для пристройства и умный подбор рациона.</p>
+    <p>Интеллектуальный помощник для волонтёров приютов и владельцев питомцев: первичный осмотр по фото, создание анкет для пристройства, ML-подбор рациона и тренажёр эмпатии для детей.</p>
 </div>
 """, unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4 = st.tabs([
-    "🩺 Анализ симптомов по фото",
-    "📱 Генератор постов для пристройства",
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "🩺 Анализ симптомов",
+    "📱 Посты для пристройства",
     "🥣 ML-подбор рациона",
-    f"🕒 История обращений ({len(st.session_state.history)})"
+    "🎮 Голос хвостатого (Детям)",
+    f"🕒 История ({len(st.session_state.history)})"
 ])
 
 # --- МОДУЛЬ 1: АНАЛИЗ СИМПТОМОВ ---
@@ -339,15 +514,132 @@ with tab3:
             </div>
             """, unsafe_allow_html=True)
 
-# --- МОДУЛЬ 4: ИСТОРИЯ ОБРАЩЕНИЙ ---
+# --- МОДУЛЬ 4: ДЕТСКИЙ КВЕСТ ЭМПАТИИ "ГОЛОС ХВОСТАТОГО" ---
 with tab4:
+    pet = PET_PROFILES[st.session_state.game_pet]
+    hearts = st.session_state.game_hearts
+    hearts_visual = "❤️" * hearts + "🤍" * (5 - hearts)
+
+    # Верхняя панель выбора питомца и шкалы доверия
+    top_g1, top_g2 = st.columns([1.4, 1], gap="medium")
+    with top_g1:
+        st.markdown(f"""
+        <div class="trust-banner">
+            <div style="font-size: 0.85rem; color: #2A7B6F; font-weight: 600;">ШКАЛА ДОВЕРИЯ ПИТОМЦА</div>
+            <div style="font-size: 1.7rem; letter-spacing: 3px; margin: 4px 0;">{hearts_visual} <span style="font-size: 1rem; color: #1E293B; font-weight: 700;">({hearts} из 5)</span></div>
+            <div style="font-size: 0.88rem; color: #475569;">Помоги питомцу из приюта почувствовать себя в безопасности, чтобы набрать 5 сердечек!</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with top_g2:
+        with st.container(border=True):
+            st.markdown("**Выбери подопечного:**")
+            p_col1, p_col2 = st.columns(2)
+            with p_col1:
+                if st.button("🐱 Котёнок Пушок", use_container_width=True, type="primary" if st.session_state.game_pet == "kitten" else "secondary"):
+                    reset_game("kitten")
+                    st.rerun()
+            with p_col2:
+                if st.button("🐶 Щенок Рекс", use_container_width=True, type="primary" if st.session_state.game_pet == "puppy" else "secondary"):
+                    reset_game("puppy")
+                    st.rerun()
+
+    game_col1, game_col2 = st.columns([1.15, 1], gap="large")
+
+    with game_col1:
+        with st.container(border=True):
+            st.subheader(pet["title"])
+            st.caption(pet["bio"])
+            st.divider()
+
+            is_victory = hearts >= 5
+            is_finished = st.session_state.game_step >= len(pet["scenes"])
+
+            if is_victory or is_finished:
+                if is_victory and not st.session_state.game_celebrated:
+                    st.balloons()
+                    st.session_state.game_celebrated = True
+                    add_to_history("🎮 Голос хвостатого", f"Победа в квесте: {pet['title']}", f"Набрано {hearts} из 5 сердечек доверия!")
+
+                badge_title = "🏆 Диплом: Юный друг животных!" if hearts >= 4 else "🌱 Отличное начало дружбы!"
+                badge_desc = (
+                    f"Ты набрал {hearts} из 5 сердечек! {pet['title']} теперь полностью доверяет тебе, "
+                    "потому что ты умеешь уважать его границы, не пугаешь резкими движениями и заботишься с терпением."
+                )
+                st.markdown(f"""
+                <div class="diploma-card">
+                    <h3 style="color: #1B4D46; margin-top: 0;">{badge_title}</h3>
+                    <div style="font-size: 1.6rem; margin: 0.5rem 0;">{hearts_visual}</div>
+                    <p style="color: #334155; font-size: 0.98rem;">{badge_desc}</p>
+                </div>
+                """, unsafe_allow_html=True)
+                st.write("")
+                if st.button("🔄 Сыграть ещё раз", type="primary", use_container_width=True):
+                    reset_game(st.session_state.game_pet)
+                    st.rerun()
+            else:
+                scene = pet["scenes"][st.session_state.game_step]
+                st.markdown(f"**Ситуация {st.session_state.game_step + 1} из {len(pet['scenes'])}:**")
+                st.info(scene["situation"])
+
+                st.markdown("**Как ты поступишь?**")
+                for idx, (opt_text, opt_delta, fallback) in enumerate(scene["options"]):
+                    if st.button(opt_text, key=f"opt_{st.session_state.game_pet}_{st.session_state.game_step}_{idx}", use_container_width=True):
+                        with st.spinner(f"{pet['title']} прислушивается к тебе..."):
+                            delta, reply = generate_pet_reaction(pet["title"], scene["situation"], opt_text, opt_delta, fallback)
+                            st.session_state.game_hearts = max(1, min(5, st.session_state.game_hearts + delta))
+                            st.session_state.game_last_delta = delta
+                            st.session_state.game_last_reply = reply
+                            st.session_state.game_step += 1
+                            st.rerun()
+
+                st.write("")
+                with st.form(key=f"custom_form_{st.session_state.game_step}", clear_on_submit=True):
+                    custom_action = st.text_input("Или напиши свой добрый поступок:", placeholder="Например: тихонько поглажу за ушком...")
+                    custom_submit = st.form_submit_button("💬 Сделать по-своему", use_container_width=True)
+                    if custom_submit and custom_action.strip():
+                        with st.spinner(f"{pet['title']} реагирует на твой поступок..."):
+                            delta, reply = generate_pet_reaction(pet["title"], scene["situation"], custom_action.strip())
+                            st.session_state.game_hearts = max(1, min(5, st.session_state.game_hearts + delta))
+                            st.session_state.game_last_delta = delta
+                            st.session_state.game_last_reply = reply
+                            st.session_state.game_step += 1
+                            st.rerun()
+
+    with game_col2:
+        with st.container(border=True):
+            st.subheader("💬 Что говорит и чувствует питомец")
+            if st.session_state.game_last_reply:
+                if st.session_state.game_last_delta > 0:
+                    st.success("❤️ +1 сердечко доверия! Питомец почувствовал твою заботу.")
+                elif st.session_state.game_last_delta < 0:
+                    st.warning("💔 -1 сердечко доверия. Питомец немного испугался — попробуй действовать мягче!")
+                else:
+                    st.info("🤍 Доверие сохранилось. Питомец присматривается к тебе.")
+
+                st.markdown(f"""
+                <div class="pet-speech">
+                    <b>{pet['title']}:</b><br><br>
+                    «{st.session_state.game_last_reply}»
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                st.markdown("""
+                <div class="empty-state">
+                    <div class="empty-state-icon">🐾</div>
+                    <p><b>Выбери действие слева</b><br>
+                    ИИ озвучит мысли и чувства питомца, чтобы помочь тебе понять, что ему нравится, а чего он боится.</p>
+                </div>
+                """, unsafe_allow_html=True)
+
+# --- МОДУЛЬ 5: ИСТОРИЯ ОБРАЩЕНИЙ ---
+with tab5:
     if not st.session_state.history:
         with st.container(border=True):
             st.markdown("""
             <div class="empty-state">
                 <div class="empty-state-icon">🕒</div>
                 <p><b>История обращений пока пуста</b><br>
-                Все проведённые осмотры по фото и сгенерированные анкеты будут автоматически сохраняться здесь в течение сессии.</p>
+                Все проведённые осмотры по фото, сгенерированные анкеты и игровые достижения сохраняются здесь в течение сессии.</p>
             </div>
             """, unsafe_allow_html=True)
     else:
