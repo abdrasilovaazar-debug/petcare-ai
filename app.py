@@ -458,6 +458,60 @@ st.markdown("""
         }
         .split-hero-left {
             flex: 1 1 100%;
+            padding: 1.55rem 1.25rem 1.45rem 1.25rem;
+            border-radius: 20px 20px 0 0;
+        }
+        .split-hero-right {
+            flex: 1 1 100%;
+            min-height: 200px;
+            padding: 1rem 4.6rem 0.75rem 1rem;
+            border-left: none;
+            border-top: 2px dashed rgba(217, 166, 94, 0.5);
+            border-radius: 0 0 20px 20px;
+        }
+        .hero-logo-title {
+            font-size: 2.15rem !important;
+        }
+        .hero-subtitle {
+            font-size: 0.96rem;
+            margin-bottom: 1rem;
+        }
+        .hero-pill {
+            font-size: 0.76rem;
+            padding: 5px 12px;
+        }
+        .banner-duo-sticker {
+            width: 210px;
+        }
+        .hanging-cat-sticker {
+            top: auto;
+            bottom: 14px;
+            right: 8px;
+            width: 66px;
+        }
+        .about-box {
+            padding: 1.2rem 1.25rem;
+            margin-bottom: 1.6rem;
+        }
+        .feature-table-card {
+            padding: 1.3rem 1.15rem 1.15rem 1.15rem;
+            margin-top: 34px;
+        }
+        .card-peeker-sticker {
+            top: -48px;
+            right: 12px;
+            width: 84px;
+        }
+        .place-card {
+            padding: 1.05rem 1.15rem;
+        }
+    }
+        .split-hero {
+            border-radius: 22px;
+            margin-bottom: 1.3rem;
+        }
+        .split-hero-left {
+            flex: 1 1 100%;
             padding: 1.65rem 1.3rem 1.5rem 1.3rem;
             border-radius: 20px 20px 0 0;
         }
