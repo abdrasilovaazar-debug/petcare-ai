@@ -246,6 +246,158 @@ PEEK_PUPPY_FLIP_IMG = get_sticker_html(
     140, 100
 )
 
+# --- ЭМОЦИОНАЛЬНЫЕ ПОРТРЕТЫ ПИТОМЦЕВ ДЛЯ МИНИ-ИГРЫ ---
+KITTEN_HAPPY_SVG = (
+    '<ellipse cx="110" cy="184" rx="58" ry="12" fill="#E8DFCE"/>'
+    '<path d="M148 158 Q185 130 172 98" stroke="#E5A972" stroke-width="14" stroke-linecap="round" fill="none"/>'
+    '<ellipse cx="110" cy="144" rx="42" ry="38" fill="#F9E8D2" stroke="#8C6D53" stroke-width="2.5"/>'
+    '<path d="M90 128 Q110 156 130 128" fill="#FFFDF9"/>'
+    '<ellipse cx="92" cy="176" rx="12" ry="9" fill="#FFFDF9" stroke="#8C6D53" stroke-width="2.2"/>'
+    '<ellipse cx="128" cy="176" rx="12" ry="9" fill="#FFFDF9" stroke="#8C6D53" stroke-width="2.2"/>'
+    '<polygon points="68,78 60,34 95,58" fill="#F2B880" stroke="#8C6D53" stroke-width="2.5" stroke-linejoin="round"/>'
+    '<polygon points="71,72 66,44 89,60" fill="#F7C5BE"/>'
+    '<polygon points="152,78 160,34 125,58" fill="#F2B880" stroke="#8C6D53" stroke-width="2.5" stroke-linejoin="round"/>'
+    '<polygon points="149,72 154,44 131,60" fill="#F7C5BE"/>'
+    '<ellipse cx="110" cy="86" rx="48" ry="41" fill="#FBEAD6" stroke="#8C6D53" stroke-width="2.5"/>'
+    '<path d="M103 48 L103 60 M110 46 L110 62 M117 48 L117 60" stroke="#D9965B" stroke-width="3" stroke-linecap="round"/>'
+    '<path d="M64 82 L76 82 M64 90 L75 90 M144 82 L156 82 M145 90 L156 90" stroke="#D9965B" stroke-width="3" stroke-linecap="round"/>'
+    '<path d="M84 84 Q92 74 100 84" stroke="#5A4636" stroke-width="3.2" stroke-linecap="round" fill="none"/>'
+    '<path d="M120 84 Q128 74 136 84" stroke="#5A4636" stroke-width="3.2" stroke-linecap="round" fill="none"/>'
+    '<ellipse cx="81" cy="95" rx="8" ry="5" fill="#F6A292" opacity="0.7"/>'
+    '<ellipse cx="139" cy="95" rx="8" ry="5" fill="#F6A292" opacity="0.7"/>'
+    '<polygon points="106,94 114,94 110,99" fill="#E88B84"/>'
+    '<path d="M101 103 Q106 108 110 101 Q114 108 119 103" stroke="#5A4636" stroke-width="2.3" stroke-linecap="round" fill="none"/>'
+    '<path d="M52 88 L76 92 M52 98 L76 97 M144 92 L168 88 M144 97 L168 98" stroke="#8C6D53" stroke-width="1.6" stroke-linecap="round"/>'
+    '<path d="M84 122 Q110 132 136 122" stroke="#8FA882" stroke-width="8" stroke-linecap="round" fill="none"/>'
+    '<polygon points="110,126 94,117 94,135" fill="#9DB391" stroke="#68805B" stroke-width="1.8"/>'
+    '<polygon points="110,126 126,117 126,135" fill="#9DB391" stroke="#68805B" stroke-width="1.8"/>'
+    '<circle cx="110" cy="126" r="5" fill="#8FA882" stroke="#68805B" stroke-width="1.8"/>'
+    '<path d="M38 52 C38 46 30 46 30 53 C30 60 38 65 38 65 C38 65 46 60 46 53 C46 46 38 46 38 52 Z" fill="#F28D70"/>'
+    '<path d="M180 42 C180 37 173 37 173 43 C173 49 180 53 180 53 C180 53 187 49 187 43 C187 37 180 37 180 42 Z" fill="#F28D70"/>'
+)
+
+KITTEN_CAUTIOUS_SVG = (
+    '<ellipse cx="110" cy="184" rx="58" ry="12" fill="#E8DFCE"/>'
+    '<path d="M74 166 Q58 148 76 136" stroke="#E5A972" stroke-width="13" stroke-linecap="round" fill="none"/>'
+    '<ellipse cx="110" cy="144" rx="41" ry="38" fill="#F9E8D2" stroke="#8C6D53" stroke-width="2.5"/>'
+    '<path d="M92 128 Q110 154 128 128" fill="#FFFDF9"/>'
+    '<ellipse cx="94" cy="176" rx="11" ry="9" fill="#FFFDF9" stroke="#8C6D53" stroke-width="2.2"/>'
+    '<ellipse cx="126" cy="176" rx="11" ry="9" fill="#FFFDF9" stroke="#8C6D53" stroke-width="2.2"/>'
+    '<polygon points="68,80 58,38 94,58" fill="#F2B880" stroke="#8C6D53" stroke-width="2.5" stroke-linejoin="round"/>'
+    '<polygon points="71,74 64,47 88,60" fill="#F7C5BE"/>'
+    '<polygon points="152,80 162,38 126,58" fill="#F2B880" stroke="#8C6D53" stroke-width="2.5" stroke-linejoin="round"/>'
+    '<polygon points="149,74 156,47 132,60" fill="#F7C5BE"/>'
+    '<ellipse cx="110" cy="86" rx="48" ry="41" fill="#FBEAD6" stroke="#8C6D53" stroke-width="2.5"/>'
+    '<path d="M103 48 L103 60 M110 46 L110 62 M117 48 L117 60" stroke="#D9965B" stroke-width="3" stroke-linecap="round"/>'
+    '<circle cx="91" cy="84" r="9.5" fill="#5A4636"/>'
+    '<circle cx="88" cy="81" r="3.2" fill="#FFFFFF"/>'
+    '<circle cx="129" cy="84" r="9.5" fill="#5A4636"/>'
+    '<circle cx="126" cy="81" r="3.2" fill="#FFFFFF"/>'
+    '<ellipse cx="81" cy="96" rx="7" ry="4" fill="#F6A292" opacity="0.45"/>'
+    '<ellipse cx="139" cy="96" rx="7" ry="4" fill="#F6A292" opacity="0.45"/>'
+    '<polygon points="106,95 114,95 110,100" fill="#E88B84"/>'
+    '<path d="M104 105 Q110 103 116 105" stroke="#5A4636" stroke-width="2.2" stroke-linecap="round" fill="none"/>'
+    '<path d="M52 90 L76 93 M52 99 L76 98 M144 93 L168 90 M144 98 L168 99" stroke="#8C6D53" stroke-width="1.6" stroke-linecap="round"/>'
+    '<path d="M84 122 Q110 132 136 122" stroke="#8FA882" stroke-width="8" stroke-linecap="round" fill="none"/>'
+    '<polygon points="110,126 94,117 94,135" fill="#9DB391" stroke="#68805B" stroke-width="1.8"/>'
+    '<polygon points="110,126 126,117 126,135" fill="#9DB391" stroke="#68805B" stroke-width="1.8"/>'
+    '<circle cx="110" cy="126" r="5" fill="#8FA882" stroke="#68805B" stroke-width="1.8"/>'
+)
+
+KITTEN_SCARED_SVG = (
+    '<ellipse cx="110" cy="184" rx="54" ry="11" fill="#E4DDD3"/>'
+    '<ellipse cx="110" cy="150" rx="44" ry="33" fill="#F9E8D2" stroke="#8C6D53" stroke-width="2.5"/>'
+    '<ellipse cx="94" cy="177" rx="11" ry="8" fill="#FFFDF9" stroke="#8C6D53" stroke-width="2.2"/>'
+    '<ellipse cx="126" cy="177" rx="11" ry="8" fill="#FFFDF9" stroke="#8C6D53" stroke-width="2.2"/>'
+    '<polygon points="66,90 36,78 78,66" fill="#F2B880" stroke="#8C6D53" stroke-width="2.5" stroke-linejoin="round"/>'
+    '<polygon points="154,90 184,78 142,66" fill="#F2B880" stroke="#8C6D53" stroke-width="2.5" stroke-linejoin="round"/>'
+    '<ellipse cx="110" cy="96" rx="49" ry="40" fill="#FBEAD6" stroke="#8C6D53" stroke-width="2.5"/>'
+    '<path d="M82 74 L98 79 M138 74 L122 79" stroke="#5A4636" stroke-width="2.8" stroke-linecap="round"/>'
+    '<circle cx="91" cy="91" r="11" fill="#FFFDF9" stroke="#5A4636" stroke-width="2"/>'
+    '<circle cx="91" cy="91" r="4.5" fill="#3D2E22"/>'
+    '<circle cx="129" cy="91" r="11" fill="#FFFDF9" stroke="#5A4636" stroke-width="2"/>'
+    '<circle cx="129" cy="91" r="4.5" fill="#3D2E22"/>'
+    '<polygon points="106,104 114,104 110,108" fill="#E88B84"/>'
+    '<path d="M100 116 Q105 111 110 116 Q115 111 120 116" stroke="#5A4636" stroke-width="2.3" stroke-linecap="round" fill="none"/>'
+    '<path d="M52 100 L76 100 M52 108 L76 105 M144 100 L168 100 M144 105 L168 108" stroke="#8C6D53" stroke-width="1.6" stroke-linecap="round"/>'
+    '<path d="M84 130 Q110 138 136 130" stroke="#8FA882" stroke-width="8" stroke-linecap="round" fill="none"/>'
+    '<polygon points="110,134 95,126 95,142" fill="#9DB391" stroke="#68805B" stroke-width="1.8"/>'
+    '<polygon points="110,134 125,126 125,142" fill="#9DB391" stroke="#68805B" stroke-width="1.8"/>'
+    '<path d="M166 48 C166 48 159 58 159 63 C159 67 162 70 166 70 C170 70 173 67 173 63 C173 58 166 48 166 48 Z" fill="#89C4E1"/>'
+    '<path d="M44 56 L50 64 M40 66 L48 70" stroke="#D97154" stroke-width="2.4" stroke-linecap="round"/>'
+)
+
+PUPPY_HAPPY_SVG = (
+    '<ellipse cx="110" cy="184" rx="60" ry="12" fill="#E8DFCE"/>'
+    '<path d="M148 156 Q182 132 178 104" stroke="#DDA368" stroke-width="14" stroke-linecap="round" fill="none"/>'
+    '<path d="M166 96 Q184 102 188 118" stroke="#F28D70" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+    '<ellipse cx="110" cy="144" rx="43" ry="38" fill="#E8B882" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="110" cy="146" rx="22" ry="26" fill="#FDF3E4"/>'
+    '<ellipse cx="92" cy="176" rx="13" ry="9" fill="#FDF3E4" stroke="#7A5638" stroke-width="2.2"/>'
+    '<ellipse cx="128" cy="176" rx="13" ry="9" fill="#FDF3E4" stroke="#7A5638" stroke-width="2.2"/>'
+    '<ellipse cx="64" cy="84" rx="16" ry="30" transform="rotate(18 64 84)" fill="#C68B53" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="156" cy="84" rx="16" ry="30" transform="rotate(-18 156 84)" fill="#C68B53" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="110" cy="84" rx="46" ry="41" fill="#F0C493" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="110" cy="99" rx="24" ry="18" fill="#FFF8EE"/>'
+    '<path d="M84 78 Q92 68 100 78" stroke="#4D3624" stroke-width="3.2" stroke-linecap="round" fill="none"/>'
+    '<path d="M120 78 Q128 68 136 78" stroke="#4D3624" stroke-width="3.2" stroke-linecap="round" fill="none"/>'
+    '<ellipse cx="79" cy="88" rx="8" ry="5" fill="#F69D82" opacity="0.7"/>'
+    '<ellipse cx="141" cy="88" rx="8" ry="5" fill="#F69D82" opacity="0.7"/>'
+    '<ellipse cx="110" cy="93" rx="8" ry="6" fill="#4D3624"/>'
+    '<path d="M98 103 Q110 114 122 103" stroke="#4D3624" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+    '<path d="M105 107 Q110 118 115 107" fill="#F28D70" stroke="#7A5638" stroke-width="1.6"/>'
+    '<polygon points="82,122 138,122 110,145" fill="#F28D70" stroke="#B8563B" stroke-width="2"/>'
+    '<path d="M38 48 C38 42 30 42 30 49 C30 56 38 61 38 61 C38 61 46 56 46 49 C46 42 38 42 38 48 Z" fill="#F28D70"/>'
+)
+
+PUPPY_CAUTIOUS_SVG = (
+    '<ellipse cx="110" cy="184" rx="58" ry="12" fill="#E8DFCE"/>'
+    '<ellipse cx="110" cy="145" rx="42" ry="37" fill="#E8B882" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="110" cy="147" rx="21" ry="25" fill="#FDF3E4"/>'
+    '<ellipse cx="93" cy="176" rx="12" ry="9" fill="#FDF3E4" stroke="#7A5638" stroke-width="2.2"/>'
+    '<ellipse cx="127" cy="176" rx="12" ry="9" fill="#FDF3E4" stroke="#7A5638" stroke-width="2.2"/>'
+    '<ellipse cx="64" cy="88" rx="15" ry="29" transform="rotate(10 64 88)" fill="#C68B53" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="156" cy="88" rx="15" ry="29" transform="rotate(-10 156 88)" fill="#C68B53" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="110" cy="85" rx="46" ry="41" fill="#F0C493" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="110" cy="100" rx="24" ry="18" fill="#FFF8EE"/>'
+    '<circle cx="91" cy="79" r="9" fill="#4D3624"/>'
+    '<circle cx="88" cy="76" r="3" fill="#FFFFFF"/>'
+    '<circle cx="129" cy="79" r="9" fill="#4D3624"/>'
+    '<circle cx="126" cy="76" r="3" fill="#FFFFFF"/>'
+    '<ellipse cx="110" cy="94" rx="8" ry="6" fill="#4D3624"/>'
+    '<path d="M102 106 Q110 104 118 106" stroke="#4D3624" stroke-width="2.2" stroke-linecap="round" fill="none"/>'
+    '<polygon points="82,123 138,123 110,145" fill="#F28D70" stroke="#B8563B" stroke-width="2"/>'
+)
+
+PUPPY_SCARED_SVG = (
+    '<ellipse cx="110" cy="184" rx="54" ry="11" fill="#E4DDD3"/>'
+    '<ellipse cx="110" cy="150" rx="44" ry="33" fill="#E8B882" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="94" cy="177" rx="12" ry="8" fill="#FDF3E4" stroke="#7A5638" stroke-width="2.2"/>'
+    '<ellipse cx="126" cy="177" rx="12" ry="8" fill="#FDF3E4" stroke="#7A5638" stroke-width="2.2"/>'
+    '<ellipse cx="62" cy="106" rx="14" ry="28" transform="rotate(28 62 106)" fill="#C68B53" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="158" cy="106" rx="14" ry="28" transform="rotate(-28 158 106)" fill="#C68B53" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="110" cy="94" rx="47" ry="40" fill="#F0C493" stroke="#7A5638" stroke-width="2.5"/>'
+    '<ellipse cx="110" cy="108" rx="24" ry="17" fill="#FFF8EE"/>'
+    '<path d="M82 74 L98 79 M138 74 L122 79" stroke="#4D3624" stroke-width="2.8" stroke-linecap="round"/>'
+    '<circle cx="91" cy="88" r="10.5" fill="#FFFDF9" stroke="#4D3624" stroke-width="2"/>'
+    '<circle cx="91" cy="88" r="4.5" fill="#3A2718"/>'
+    '<circle cx="129" cy="88" r="10.5" fill="#FFFDF9" stroke="#4D3624" stroke-width="2"/>'
+    '<circle cx="129" cy="88" r="4.5" fill="#3A2718"/>'
+    '<ellipse cx="110" cy="102" rx="8" ry="6" fill="#4D3624"/>'
+    '<path d="M100 115 Q110 109 120 115" stroke="#4D3624" stroke-width="2.3" stroke-linecap="round" fill="none"/>'
+    '<polygon points="84,130 136,130 110,149" fill="#F28D70" stroke="#B8563B" stroke-width="2"/>'
+    '<path d="M166 52 C166 52 159 62 159 67 C159 71 162 74 166 74 C170 74 173 71 173 67 C173 62 166 52 166 52 Z" fill="#89C4E1"/>'
+)
+
+PET_EMOTION_STICKERS = {
+    ("kitten", "happy"): get_sticker_html("kitten_happy", "emotion-img anim-happy", "Радостный котёнок", KITTEN_HAPPY_SVG, 220, 200),
+    ("kitten", "cautious"): get_sticker_html("kitten_cautious", "emotion-img anim-cautious", "Осторожный котёнок", KITTEN_CAUTIOUS_SVG, 220, 200),
+    ("kitten", "scared"): get_sticker_html("kitten_scared", "emotion-img anim-scared", "Напуганный котёнок", KITTEN_SCARED_SVG, 220, 200),
+    ("puppy", "happy"): get_sticker_html("puppy_happy", "emotion-img anim-happy", "Радостный щенок", PUPPY_HAPPY_SVG, 220, 200),
+    ("puppy", "cautious"): get_sticker_html("puppy_cautious", "emotion-img anim-cautious", "Осторожный щенок", PUPPY_CAUTIOUS_SVG, 220, 200),
+    ("puppy", "scared"): get_sticker_html("puppy_scared", "emotion-img anim-scared", "Напуганный щенок", PUPPY_SCARED_SVG, 220, 200),
+}
+
 # --- СТИЛИ, ПАЛИТРА, ДОРОЖКА ИЗ ЛАПОК И АДАПТАЦИЯ ПОД ПК И ТЕЛЕФОНЫ ---
 st.markdown("""
 <style>
@@ -324,6 +476,19 @@ st.markdown("""
     @keyframes swingCat {
         0%, 100% { transform: rotate(0deg); }
         50% { transform: rotate(3.5deg); }
+    }
+    @keyframes happyBounce {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        45% { transform: translateY(-8px) scale(1.04); }
+    }
+    @keyframes cautiousTilt {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(-2.5deg); }
+    }
+    @keyframes scaredShiver {
+        0%, 100% { transform: translateX(0px) scale(0.96); }
+        25% { transform: translateX(-3px) scale(0.96); }
+        75% { transform: translateX(3px) scale(0.96); }
     }
 
     .split-hero {
@@ -648,13 +813,72 @@ st.markdown("""
         padding: 1rem 1.3rem;
         margin-bottom: 1rem;
     }
+
+    /* --- СЦЕНА С ЭМОЦИЯМИ ПИТОМЦА В ИГРЕ --- */
+    .emotion-stage {
+        border-radius: 18px;
+        padding: 1rem 1rem 0.85rem 1rem;
+        text-align: center;
+        margin-bottom: 0.85rem;
+        border: 1.5px solid #EFE7D6;
+        transition: background 0.4s ease, border-color 0.4s ease;
+    }
+    .emotion-stage.stage-happy {
+        background: radial-gradient(circle at center, #FFFDF5 0%, #EBF5E5 100%);
+        border-color: #B4CCA7;
+    }
+    .emotion-stage.stage-cautious {
+        background: radial-gradient(circle at center, #FFFDF8 0%, #FFF6DF 100%);
+        border-color: #EAD7A8;
+    }
+    .emotion-stage.stage-scared {
+        background: radial-gradient(circle at center, #FFFBF8 0%, #FCEAE4 100%);
+        border-color: #E8B4A2;
+    }
+    .emotion-img {
+        width: 175px;
+        max-width: 78%;
+        height: auto;
+        display: inline-block;
+        filter: drop-shadow(0 6px 12px rgba(95, 78, 58, 0.16));
+    }
+    .anim-happy {
+        animation: happyBounce 2.2s ease-in-out infinite;
+    }
+    .anim-cautious {
+        animation: cautiousTilt 3.4s ease-in-out infinite;
+    }
+    .anim-scared {
+        animation: scaredShiver 0.55s ease-in-out infinite;
+    }
+    .emotion-pill {
+        display: inline-block;
+        margin-top: 0.45rem;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+    .pill-happy {
+        background: #E2F0DA;
+        color: #466639;
+    }
+    .pill-cautious {
+        background: #FDF0CE;
+        color: #8A6514;
+    }
+    .pill-scared {
+        background: #FBE0D7;
+        color: #B34D32;
+    }
+
     .pet-speech {
         background: #FFF9E6;
         border: 1px solid #F7DF9B;
         border-left: 5px solid #F69D82;
         border-radius: 14px;
-        padding: 1.1rem 1.3rem;
-        margin-top: 0.8rem;
+        padding: 1.05rem 1.25rem;
+        margin-top: 0.5rem;
         color: #2E2D29;
         line-height: 1.55;
     }
@@ -662,9 +886,9 @@ st.markdown("""
         background: linear-gradient(135deg, #FCE29C 0%, #FDECE6 52%, #EBF2E7 100%);
         border: 2px solid #9DB391;
         border-radius: 18px;
-        padding: 1.8rem;
+        padding: 1.5rem 1.4rem;
         text-align: center;
-        margin-top: 0.5rem;
+        margin-top: 0.4rem;
     }
     .diploma-card.cautious {
         background: linear-gradient(135deg, #FFF7E2 0%, #F4EFE6 100%);
@@ -762,8 +986,11 @@ st.markdown("""
         .place-card, .food-card, .trust-banner {
             padding: 1rem 1.05rem;
         }
+        .emotion-img {
+            width: 140px;
+        }
         .diploma-card {
-            padding: 1.25rem 1rem;
+            padding: 1.2rem 1rem;
         }
     }
 </style>
@@ -964,8 +1191,14 @@ PLACES_DATA = [
 
 PET_PROFILES = {
     "kitten": {
+        "name": "Пушок",
         "title": "🐱 Котёнок Пушок (3 месяца)",
         "bio": "Пушок только вчера приехал из приюта. Всё вокруг кажется ему огромным и незнакомым, поэтому он прижимает ушки и прячется.",
+        "mood_labels": {
+            "happy": "😺 Пушок мурчит и радуется!",
+            "cautious": "🐱 Пушок осторожно присматривается",
+            "scared": "😿 Пушок испугался и прижал ушки..."
+        },
         "scenes": [
             {
                 "situation": "Пушок забился в дальний угол под стулом, прижал ушки и настороженно смотрит на тебя большими глазами.",
@@ -1010,8 +1243,14 @@ PET_PROFILES = {
         ]
     },
     "puppy": {
+        "name": "Рекс",
         "title": "🐶 Щенок Рекс (4 месяца)",
         "bio": "Рекс жил на улице, прежде чем попал в приют. Он очень хочет дружить, но пока осторожничает и боится резких взмахов руками.",
+        "mood_labels": {
+            "happy": "🐶 Рекс радостно виляет хвостиком!",
+            "cautious": "🐕 Рекс настороженно присматривается",
+            "scared": "🐾 Рекс испугался и поджал хвостик..."
+        },
         "scenes": [
             {
                 "situation": "Рекс сидит у двери, поджал хвостик и внимательно следит за каждым твоим движением.",
@@ -1478,7 +1717,8 @@ elif current == PAGES[4]:
         if st.button("← На главную", use_container_width=True):
             go_to(PAGES[0])
 
-    pet = PET_PROFILES[st.session_state.game_pet]
+    pet_key = st.session_state.game_pet
+    pet = PET_PROFILES[pet_key]
     hearts = st.session_state.game_hearts
     hearts_visual = "❤️" * hearts + "🤍" * (5 - hearts)
 
@@ -1497,11 +1737,11 @@ elif current == PAGES[4]:
             st.markdown("**Выбери подопечного:**")
             p_col1, p_col2 = st.columns(2)
             with p_col1:
-                if st.button("🐱 Котёнок Пушок", use_container_width=True, type="primary" if st.session_state.game_pet == "kitten" else "secondary"):
+                if st.button("🐱 Котёнок Пушок", use_container_width=True, type="primary" if pet_key == "kitten" else "secondary"):
                     reset_game("kitten")
                     st.rerun()
             with p_col2:
-                if st.button("🐶 Щенок Рекс", use_container_width=True, type="primary" if st.session_state.game_pet == "puppy" else "secondary"):
+                if st.button("🐶 Щенок Рекс", use_container_width=True, type="primary" if pet_key == "puppy" else "secondary"):
                     reset_game("puppy")
                     st.rerun()
 
@@ -1525,6 +1765,7 @@ elif current == PAGES[4]:
                     add_to_history("🎮 Голос хвостатого", f"{status_label}: {pet['title']}", f"Итоговый результат: {hearts} из 5 сердечек доверия.")
 
                 if hearts >= 4:
+                    final_emotion = "happy"
                     card_cls = "diploma-card"
                     title_color = "#4E6B41"
                     badge_title = "🏆 Диплом: Юный друг животных!"
@@ -1533,6 +1774,7 @@ elif current == PAGES[4]:
                         "потому что ты умеешь уважать его границы, не пугаешь резкими движениями и заботишься с терпением."
                     )
                 elif hearts >= 2:
+                    final_emotion = "cautious"
                     card_cls = "diploma-card cautious"
                     title_color = "#8F6914"
                     badge_title = "🌱 Первый шаг к дружбе"
@@ -1541,6 +1783,7 @@ elif current == PAGES[4]:
                         "его насторожили, поэтому он пока держится на расстоянии. Попробуй сыграть ещё раз и выбрать более спокойные поступки!"
                     )
                 else:
+                    final_emotion = "scared"
                     card_cls = "diploma-card scared"
                     title_color = "#BD593D"
                     badge_title = "🐾 Питомец пока прячется и боится"
@@ -1550,8 +1793,10 @@ elif current == PAGES[4]:
                         "Нажми «Сыграть ещё раз» и попробуй действовать тихо, мягко и без спешки!"
                     )
 
+                final_sticker = PET_EMOTION_STICKERS[(pet_key, final_emotion)]
                 diploma_html = (
                     f'<div class="{card_cls}">'
+                    f'<div style="margin-bottom: 0.4rem;">{final_sticker}</div>'
                     f'<h3 style="color: {title_color}; margin-top: 0;">{badge_title}</h3>'
                     f'<div style="font-size: 1.6rem; margin: 0.5rem 0;">{hearts_visual}</div>'
                     f'<p style="color: #3F3D38; font-size: 0.98rem;">{badge_desc}</p>'
@@ -1560,7 +1805,7 @@ elif current == PAGES[4]:
                 st.markdown(diploma_html, unsafe_allow_html=True)
                 st.write("")
                 if st.button("🔄 Сыграть ещё раз", type="primary", use_container_width=True):
-                    reset_game(st.session_state.game_pet)
+                    reset_game(pet_key)
                     st.rerun()
             else:
                 scene = pet["scenes"][st.session_state.game_step]
@@ -1569,7 +1814,7 @@ elif current == PAGES[4]:
 
                 st.markdown("**Как ты поступишь?**")
                 for idx, (opt_text, opt_delta, fallback) in enumerate(scene["options"]):
-                    if st.button(opt_text, key=f"opt_{st.session_state.game_pet}_{st.session_state.game_step}_{idx}", use_container_width=True):
+                    if st.button(opt_text, key=f"opt_{pet_key}_{st.session_state.game_step}_{idx}", use_container_width=True):
                         with st.spinner(f"{pet['title']} прислушивается к тебе..."):
                             delta, reply = generate_pet_reaction(pet["title"], scene["situation"], opt_text, opt_delta, fallback)
                             st.session_state.game_hearts = max(0, min(5, st.session_state.game_hearts + delta))
@@ -1593,7 +1838,28 @@ elif current == PAGES[4]:
 
     with game_col2:
         with st.container(border=True):
-            st.markdown("#### 💬 Что говорит и чувствует питомец")
+            st.markdown("#### 💬 Настроение и голос питомца")
+
+            if st.session_state.game_last_reply:
+                if st.session_state.game_last_delta > 0:
+                    current_emotion = "happy"
+                elif st.session_state.game_last_delta < 0:
+                    current_emotion = "scared"
+                else:
+                    current_emotion = "cautious"
+            else:
+                current_emotion = "cautious"
+
+            emotion_img_html = PET_EMOTION_STICKERS[(pet_key, current_emotion)]
+            emotion_label = pet["mood_labels"][current_emotion]
+            stage_html = (
+                f'<div class="emotion-stage stage-{current_emotion}">'
+                f'<div>{emotion_img_html}</div>'
+                f'<span class="emotion-pill pill-{current_emotion}">{emotion_label}</span>'
+                f'</div>'
+            )
+            st.markdown(stage_html, unsafe_allow_html=True)
+
             if st.session_state.game_last_reply:
                 if st.session_state.game_last_delta > 0:
                     st.success("❤️ +1 сердечко доверия! Питомец почувствовал твою заботу.")
@@ -1607,7 +1873,7 @@ elif current == PAGES[4]:
                 )
                 st.markdown(speech_html, unsafe_allow_html=True)
             else:
-                st.markdown('<div class="empty-state"><div class="empty-state-icon">🐾</div><p><b>Выбери действие слева</b><br>ИИ озвучит мысли и чувства питомца, чтобы помочь тебе понять, что ему нравится, а чего он боится.</p></div>', unsafe_allow_html=True)
+                st.caption(f"Выбери действие слева — {pet['name']} покажет свою реакцию и расскажет, что он почувствовал.")
 
 # =====================================================================
 # СТРАНИЦА 5: ИСТОРИЯ ОБРАЩЕНИЙ
