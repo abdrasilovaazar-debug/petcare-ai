@@ -666,6 +666,14 @@ st.markdown("""
         text-align: center;
         margin-top: 0.5rem;
     }
+    .diploma-card.cautious {
+        background: linear-gradient(135deg, #FFF7E2 0%, #F4EFE6 100%);
+        border: 2px solid #D9B872;
+    }
+    .diploma-card.scared {
+        background: linear-gradient(135deg, #FDECE6 0%, #FFF8F2 100%);
+        border: 2px solid #E5987E;
+    }
 
     /* --- АДАПТАЦИЯ ПОД СМАРТФОНЫ --- */
     @media (max-width: 640px) {
@@ -1059,34 +1067,56 @@ def reset_game(pet_key):
 
 def generate_pet_reaction(pet_title, situation, action_text, fixed_delta=None, fallback_reply=""):
     if fixed_delta is not None:
+        if fixed_delta < 0:
+            tone_instruction = (
+                "Ребёнок совершил пугающее, громкое или слишком навязчивое действие (-1 сердечко доверия). "
+                "Ответь от первого лица глазами питомца (3 коротких предложения, понятных ребёнку 7–11 лет). "
+                "ВАЖНО: НЕ хвали ребёнка, НЕ благодари и НЕ звучи дружелюбно или радостно! "
+                "Покажи, что ты испугался, напрягся или отстранился (опиши свой язык тела: прижал ушки, зашипел/заскулил, поджал хвост, убежал в укрытие) "
+                "и понятно объясни, почему так делать нельзя."
+            )
+        elif fixed_delta == 0:
+            tone_instruction = (
+                "Действие ребёнка нейтральное (0 сердечек). "
+                "Ответь от первого лица глазами питомца (3 коротких предложения): ты не испугался, но всё ещё осторожничаешь и присматриваешься, "
+                "опиши свой сдержанный язык тела."
+            )
+        else:
+            tone_instruction = (
+                "Действие ребёнка бережное и спокойное (+1 сердечко доверия). "
+                "Ответь от первого лица глазами питомца (3 коротких тёплых предложения): ты обрадовался, расслабился и почувствовал безопасность, "
+                "опиши свой довольный язык тела (замурчал, замахал хвостиком, потянулся навстречу)."
+            )
+
         prompt = (
-            f"Ты играешь роль питомца ({pet_title}) в детской обучающей игре про эмпатию к животным (возраст ребёнка 7–11 лет). "
-            f"Ситуация: {situation}. Действие ребёнка: {action_text}. "
-            f"Изменение доверия: {fixed_delta:+d}. "
-            "Ответь от первого лица глазами питомца (3–4 коротких, добрых и понятных ребёнку предложения). "
-            "Объясни, что ты почувствовал (почему обрадовался или почему испугался) и как язык тела животных это показывает. Без нравоучений."
+            f"Ты играешь роль питомца ({pet_title}) в детской обучающей игре про эмпатию к животным.\n"
+            f"Ситуация: {situation}\n"
+            f"Действие ребёнка: {action_text}\n"
+            f"{tone_instruction}"
         )
     else:
         prompt = (
-            f"Ты играешь роль питомца ({pet_title}) в детской обучающей игре про эмпатию к животным (возраст ребёнка 7–11 лет). "
-            f"Ситуация: {situation}. Ребёнок предложил свой вариант действия: «{action_text}». "
+            f"Ты играешь роль питомца ({pet_title}) в детской обучающей игре про эмпатию к животным (возраст ребёнка 7–11 лет).\n"
+            f"Ситуация: {situation}\n"
+            f"Ребёнок предложил свой вариант действия: «{action_text}».\n"
             "Оцени, насколько бережным, спокойным и безопасным для животного было это действие. "
-            "В самом начале ответа напиши строго один тег: [+1] если действие доброе и бережное, [0] если нейтральное, или [-1] если оно может напугать или навредить питомцу. "
-            "После тега ответь от первого лица глазами питомца (3–4 коротких, тёплых предложения), объяснив свои чувства."
+            "В самом начале ответа напиши строго один тег: [+1] если действие доброе и бережное, [0] если нейтральное, или [-1] если оно резкое, громкое, грубое или может напугать питомца. "
+            "После тега ответь от первого лица глазами питомца (3 коротких предложения). "
+            "Если тег [-1], НЕ хвали и НЕ благодари ребёнка — покажи испуг или настороженность через язык тела животного и объясни, почему это пугает."
         )
 
     try:
         raw = ask_gemini(prompt)
         if fixed_delta is None:
             match = re.search(r"\[([+-]?[01])\]", raw)
-            delta = int(match.group(1)) if match else 1
+            delta = int(match.group(1)) if match else 0
             clean_text = re.sub(r"\[[+-]?[01]\]", "", raw).strip()
             return delta, clean_text
         return fixed_delta, raw.strip()
     except Exception:
         if fixed_delta is not None and fallback_reply:
             return fixed_delta, fallback_reply
-        return 1, "Спасибо, что стараешься понять меня и заботишься обо мне! Когда рядом добрый человек, мне становится намного спокойнее."
+        return 0, "Я настороженно прижал ушки и внимательно смотрю на тебя — мне нужно немного времени, чтобы понять твои намерения."
 
 # --- ЛЕВОЕ ВЫДВИЖНОЕ ОКНО (БОКОВОЕ МЕНЮ ФУНКЦИЙ) ---
 with st.sidebar:
@@ -1487,19 +1517,42 @@ elif current == PAGES[4]:
             is_finished = st.session_state.game_step >= len(pet["scenes"])
 
             if is_victory or is_finished:
-                if is_victory and not st.session_state.game_celebrated:
-                    st.balloons()
+                if not st.session_state.game_celebrated:
+                    if is_victory:
+                        st.balloons()
                     st.session_state.game_celebrated = True
-                    add_to_history("🎮 Голос хвостатого", f"Победа в квесте: {pet['title']}", f"Набрано {hearts} из 5 сердечек доверия!")
+                    status_label = "Победа в квесте" if hearts >= 4 else "Завершение квеста"
+                    add_to_history("🎮 Голос хвостатого", f"{status_label}: {pet['title']}", f"Итоговый результат: {hearts} из 5 сердечек доверия.")
 
-                badge_title = "🏆 Диплом: Юный друг животных!" if hearts >= 4 else "🌱 Отличное начало дружбы!"
-                badge_desc = (
-                    f"Ты набрал {hearts} из 5 сердечек! {pet['title']} теперь полностью доверяет тебе, "
-                    "потому что ты умеешь уважать его границы, не пугаешь резкими движениями и заботишься с терпением."
-                )
+                if hearts >= 4:
+                    card_cls = "diploma-card"
+                    title_color = "#4E6B41"
+                    badge_title = "🏆 Диплом: Юный друг животных!"
+                    badge_desc = (
+                        f"Ты набрал {hearts} из 5 сердечек! {pet['title']} теперь полностью доверяет тебе, "
+                        "потому что ты умеешь уважать его границы, не пугаешь резкими движениями и заботишься с терпением."
+                    )
+                elif hearts >= 2:
+                    card_cls = "diploma-card cautious"
+                    title_color = "#8F6914"
+                    badge_title = "🌱 Первый шаг к дружбе"
+                    badge_desc = (
+                        f"Ты набрал {hearts} из 5 сердечек. {pet['title']} видит, что ты стараешься, но некоторые резкие действия "
+                        "его насторожили, поэтому он пока держится на расстоянии. Попробуй сыграть ещё раз и выбрать более спокойные поступки!"
+                    )
+                else:
+                    card_cls = "diploma-card scared"
+                    title_color = "#BD593D"
+                    badge_title = "🐾 Питомец пока прячется и боится"
+                    badge_desc = (
+                        f"У тебя осталось {hearts} из 5 сердечек. {pet['title']} пока не готов подружиться: резкие движения, "
+                        "громкие звуки и нарушение личных границ сильно пугают малышей из приюта. "
+                        "Нажми «Сыграть ещё раз» и попробуй действовать тихо, мягко и без спешки!"
+                    )
+
                 diploma_html = (
-                    f'<div class="diploma-card">'
-                    f'<h3 style="color: #4E6B41; margin-top: 0;">{badge_title}</h3>'
+                    f'<div class="{card_cls}">'
+                    f'<h3 style="color: {title_color}; margin-top: 0;">{badge_title}</h3>'
                     f'<div style="font-size: 1.6rem; margin: 0.5rem 0;">{hearts_visual}</div>'
                     f'<p style="color: #3F3D38; font-size: 0.98rem;">{badge_desc}</p>'
                     f'</div>'
@@ -1519,7 +1572,7 @@ elif current == PAGES[4]:
                     if st.button(opt_text, key=f"opt_{st.session_state.game_pet}_{st.session_state.game_step}_{idx}", use_container_width=True):
                         with st.spinner(f"{pet['title']} прислушивается к тебе..."):
                             delta, reply = generate_pet_reaction(pet["title"], scene["situation"], opt_text, opt_delta, fallback)
-                            st.session_state.game_hearts = max(1, min(5, st.session_state.game_hearts + delta))
+                            st.session_state.game_hearts = max(0, min(5, st.session_state.game_hearts + delta))
                             st.session_state.game_last_delta = delta
                             st.session_state.game_last_reply = reply
                             st.session_state.game_step += 1
@@ -1532,7 +1585,7 @@ elif current == PAGES[4]:
                     if custom_submit and custom_action.strip():
                         with st.spinner(f"{pet['title']} реагирует на твой поступок..."):
                             delta, reply = generate_pet_reaction(pet["title"], scene["situation"], custom_action.strip())
-                            st.session_state.game_hearts = max(1, min(5, st.session_state.game_hearts + delta))
+                            st.session_state.game_hearts = max(0, min(5, st.session_state.game_hearts + delta))
                             st.session_state.game_last_delta = delta
                             st.session_state.game_last_reply = reply
                             st.session_state.game_step += 1
@@ -1545,9 +1598,9 @@ elif current == PAGES[4]:
                 if st.session_state.game_last_delta > 0:
                     st.success("❤️ +1 сердечко доверия! Питомец почувствовал твою заботу.")
                 elif st.session_state.game_last_delta < 0:
-                    st.warning("💔 -1 сердечко доверия. Питомец немного испугался — попробуй действовать мягче!")
+                    st.warning("💔 -1 сердечко доверия. Питомец испугался — попробуй действовать мягче!")
                 else:
-                    st.info("🤍 Доверие сохранилось. Питомец присматривается к тебе.")
+                    st.info("🤍 Доверие сохранилось. Питомец осторожно присматривается к тебе.")
 
                 speech_html = (
                     f'<div class="pet-speech"><b>{pet["title"]}:</b><br><br>«{st.session_state.game_last_reply}»</div>'
