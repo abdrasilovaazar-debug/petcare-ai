@@ -76,7 +76,6 @@ def process_sticker_to_b64(filepath):
         queue = deque()
 
         if white_corners >= 3:
-            # Сплошной белый фон (как у рыжего котика сбоку)
             def is_white_bg(r, g, b):
                 return r >= 242 and g >= 242 and b >= 242
 
@@ -105,8 +104,6 @@ def process_sticker_to_b64(filepath):
                             visited[nidx] = 1
                             queue.append((nx, ny))
         else:
-            # Серый или серо-белый шахматный фон вокруг белой рамки стикера
-            # 0 = рисунок/контур, 1 = серый фон, 2 = нейтрально-белый
             cls = bytearray(w * h)
             for y in range(h):
                 row_off = y * w
@@ -120,7 +117,6 @@ def process_sticker_to_b64(filepath):
                     elif diff <= 14 and mn >= 233:
                         cls[row_off + x] = 2
 
-            # Объединяем белые клетки шахматки, зажатые между серыми клетками, сохраняя белый контур стикера
             for _ in range(2):
                 for y in range(h):
                     row_off = y * w
@@ -250,7 +246,7 @@ PEEK_PUPPY_FLIP_IMG = get_sticker_html(
     140, 100
 )
 
-# --- СТИЛИ, ПАЛИТРА, ДОРОЖКА ИЗ ЛАПОК И АНИМАЦИЯ ПРОКРУТКИ ---
+# --- СТИЛИ, ПАЛИТРА, ДОРОЖКА ИЗ ЛАПОК И АДАПТАЦИЯ ПОД ПК И ТЕЛЕФОНЫ ---
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap');
@@ -260,6 +256,11 @@ st.markdown("""
 
     html, body, [class*="css"] {
         font-family: 'Nunito', sans-serif;
+    }
+
+    html, body, [data-testid="stAppViewContainer"], .stApp {
+        overflow-x: hidden !important;
+        max-width: 100vw !important;
     }
 
     [data-testid="stAppViewContainer"], .stApp {
@@ -335,6 +336,7 @@ st.markdown("""
         box-shadow: 0 18px 40px rgba(133, 145, 114, 0.22);
         border: 2.5px solid #FFFFFF;
         background: #FFFDF8;
+        box-sizing: border-box;
     }
     .split-hero-left {
         flex: 1.25 1 420px;
@@ -345,6 +347,8 @@ st.markdown("""
         flex-direction: column;
         justify-content: center;
         border-radius: 25px 0 0 25px;
+        box-sizing: border-box;
+        min-width: 0;
     }
     .split-hero-right {
         flex: 1 1 340px;
@@ -357,6 +361,8 @@ st.markdown("""
         min-height: 275px;
         border-left: 2px dashed rgba(217, 166, 94, 0.5);
         border-radius: 0 25px 25px 0;
+        box-sizing: border-box;
+        min-width: 0;
     }
     @media (max-width: 820px) {
         .split-hero-left { border-radius: 25px 25px 0 0; }
@@ -366,6 +372,7 @@ st.markdown("""
     .hero-pill {
         display: inline-block;
         width: fit-content;
+        max-width: 100%;
         background: rgba(255, 255, 255, 0.25);
         backdrop-filter: blur(6px);
         border: 1px solid rgba(255, 255, 255, 0.45);
@@ -374,6 +381,7 @@ st.markdown("""
         font-size: 0.84rem;
         font-weight: 700;
         margin-bottom: 0.9rem;
+        box-sizing: border-box;
     }
     .hero-logo-title {
         font-family: 'Comfortaa', cursive, sans-serif !important;
@@ -385,6 +393,7 @@ st.markdown("""
         letter-spacing: 0.5px;
         display: flex;
         align-items: baseline;
+        white-space: nowrap;
         line-height: 1.1;
     }
     .hero-logo-title .logo-paw {
@@ -444,8 +453,8 @@ st.markdown("""
     }
     @media (max-width: 1050px) {
         .hanging-cat-sticker {
-            right: -22px;
-            width: 88px;
+            right: -12px;
+            width: 82px;
         }
     }
     .sparkle-badge {
@@ -630,6 +639,7 @@ st.markdown("""
         padding: 3px 10px;
         border-radius: 12px;
         margin-right: 6px;
+        margin-bottom: 4px;
     }
     .trust-banner {
         background: linear-gradient(135deg, #F2F7EF 0%, #FFF7E2 100%);
@@ -655,6 +665,98 @@ st.markdown("""
         padding: 1.8rem;
         text-align: center;
         margin-top: 0.5rem;
+    }
+
+    /* --- АДАПТАЦИЯ ПОД СМАРТФОНЫ --- */
+    @media (max-width: 640px) {
+        .block-container {
+            padding-top: 1.5rem !important;
+            padding-left: 0.85rem !important;
+            padding-right: 0.85rem !important;
+            padding-bottom: 2.5rem !important;
+        }
+        .split-hero {
+            border-radius: 22px;
+            margin-bottom: 1.35rem;
+        }
+        .split-hero-left {
+            flex: 1 1 100%;
+            padding: 1.45rem 1.15rem 1.25rem 1.15rem;
+            border-radius: 20px 20px 0 0;
+        }
+        .split-hero-right {
+            flex: 1 1 100%;
+            min-height: 185px;
+            padding: 0.9rem 1rem 0.5rem 1rem;
+            border-radius: 0 0 20px 20px;
+        }
+        .hero-pill {
+            font-size: 0.72rem;
+            padding: 5px 10px;
+            max-width: calc(100% - 58px);
+            line-height: 1.35;
+            margin-bottom: 0.7rem;
+        }
+        .hero-logo-title {
+            font-size: 2.15rem !important;
+            white-space: nowrap;
+            margin-bottom: 0.55rem !important;
+        }
+        .hero-subtitle {
+            font-size: 0.93rem;
+            line-height: 1.48;
+            margin-bottom: 0.95rem;
+        }
+        .hero-tags-row {
+            gap: 6px;
+        }
+        .hero-mini-tag {
+            font-size: 0.75rem;
+            padding: 4px 9px;
+            border-radius: 10px;
+        }
+        .hanging-cat-sticker {
+            right: -6px;
+            top: 8px;
+            width: 64px;
+        }
+        .banner-duo-sticker {
+            width: 220px;
+        }
+        .about-box {
+            padding: 1.2rem 1.15rem;
+            border-radius: 16px;
+            margin-bottom: 1.8rem;
+        }
+        .about-box h3 {
+            font-size: 1.12rem;
+        }
+        .about-box p {
+            font-size: 0.93rem;
+            line-height: 1.55;
+        }
+        .feature-table-card {
+            margin-top: 38px;
+            padding: 1.25rem 1.15rem 1.15rem 1.15rem;
+            border-radius: 16px;
+        }
+        .card-peeker-sticker {
+            width: 88px;
+            top: -50px;
+            right: 14px;
+        }
+        .feature-table-card h4 {
+            font-size: 1.02rem;
+        }
+        .feature-table-card p {
+            font-size: 0.89rem;
+        }
+        .place-card, .food-card, .trust-banner {
+            padding: 1rem 1.05rem;
+        }
+        .diploma-card {
+            padding: 1.25rem 1rem;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -1017,7 +1119,7 @@ if current == PAGES[0]:
     hero_html = (
         f'<div class="split-hero">'
         f'<div class="split-hero-left">'
-        f'<div class="hero-pill">🐾 AI-платформа заботы • Vision + Machine Learning</div>'
+        f'<div class="hero-pill">🐾 AI-платформа заботы • Vision + ML</div>'
         f'<h1 class="hero-logo-title">Эмп{LOGO_PAW_IMG}тика</h1>'
         f'<p class="hero-subtitle">Умный и добрый помощник для владельцев питомцев, волонтёров приютов и детей: от первичного осмотра по фото до поиска любящего дома.</p>'
         f'<div class="hero-tags-row">'
@@ -1322,7 +1424,7 @@ elif current == PAGES[3]:
             hypo_tag = "Гипоаллергенный" if row["Гипоаллергенный"] == 1 else "Стандартный состав"
             food_html = (
                 f'<div class="food-card">'
-                f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
+                f'<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">'
                 f'<span style="font-size: 1.15rem; font-weight: 700; color: #2E352B;">{row["Название"]}</span>'
                 f'<span style="font-size: 1.1rem; font-weight: 700; color: #BD593D;">{row["Цена_тг"]:,} ₸</span>'
                 f'</div>'
